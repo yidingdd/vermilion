@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6ec"/><stop offset="1" stop-color="#ecdfc6"/></linearGradient>
+    <radialGradient id="ver" cx="0.38" cy="0.35" r="0.85"><stop offset="0" stop-color="#e5523b"/><stop offset="0.75" stop-color="#d23828"/><stop offset="1" stop-color="#c02e21"/></radialGradient>
+    <linearGradient id="dryMask" x1="0" y1="0" x2="1" y2="0"><stop offset="0.55" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="m"><rect width="1024" height="1024" fill="url(#dryMask)"/></mask>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#5a4020" flood-opacity="0.25"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="1" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.07 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <!-- wash: softly ragged edge, darker pooled rim -->
+    <filter id="wash" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="4" seed="21" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="20" result="shape"/>
+      <feMorphology in="shape" operator="erode" radius="9" result="inner"/>
+      <feGaussianBlur in="inner" stdDeviation="10" result="innerSoft"/>
+      <feComposite in="shape" in2="innerSoft" operator="out" result="rimA"/>
+      <feFlood flood-color="#8e1c13" flood-opacity="0.5"/><feComposite in2="rimA" operator="in" result="rim"/>
+      <feMerge><feMergeNode in="shape"/><feMergeNode in="rim"/></feMerge>
+    </filter>
+    <!-- dry-brush gaps: sparse horizontal streaks of paper showing through -->
+    <filter id="dry" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0015 0.045" numOctaves="2" seed="26" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.98  0 0 0 0 0.95  0 0 0 0 0.89  0 0 0 2.4 -1.49" result="s"/>
+      <feComposite in="s" in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="brush" x="-10%" y="-40%" width="120%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.15" numOctaves="3" seed="30"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+    <filter id="bleed"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#sh)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#fff" filter="url(#grain)"/>
+  <path d="M300 270 H724 A96 96 0 0 1 820 366 V600 A96 96 0 0 1 724 696 H520 L390 800 L410 696 H300 A96 96 0 0 1 204 600 V366 A96 96 0 0 1 300 270 Z" fill="#d23828" opacity="0.14" filter="url(#bleed)" transform="translate(4 10)"/>
+  <g filter="url(#wash)"><path d="M300 270 H724 A96 96 0 0 1 820 366 V600 A96 96 0 0 1 724 696 H520 L390 800 L410 696 H300 A96 96 0 0 1 204 600 V366 A96 96 0 0 1 300 270 Z" fill="url(#ver)"/></g>
+  <g mask="url(#m)"><path d="M300 270 H724 A96 96 0 0 1 820 366 V600 A96 96 0 0 1 724 696 H520 L390 800 L410 696 H300 A96 96 0 0 1 204 600 V366 A96 96 0 0 1 300 270 Z" fill="#fff" filter="url(#dry)"/></g>
+  <g filter="url(#brush)" fill="#fdf6ea">
+    <path d="M296 394 C 304 376, 330 374, 356 376 L 596 381 C 614 382, 618 393, 596 396 L 330 408 C 302 410, 290 404, 296 394 Z" opacity="0.85"/>
+    <path d="M294 470 C 302 450, 330 448, 358 450 L 694 455 C 716 456, 720 469, 694 473 L 330 486 C 300 488, 288 481, 294 470 Z"/>
+    <path d="M296 548 C 304 530, 328 528, 352 530 L 516 534 C 534 535, 538 546, 516 549 L 326 560 C 300 562, 290 556, 296 548 Z" opacity="0.85"/>
+  </g>
+</svg>

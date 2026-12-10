@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file: data: https: http:; style-src 'self' 'unsafe-inline' file:; font-src 'self' file: data:; script-src 'self'" />
+  <title>Vermilion</title>
+  <link rel="stylesheet" href="vendor/katex.min.css" />
+  <link rel="stylesheet" href="vendor/hljs-light.css" />
+  <link rel="stylesheet" href="vendor/hljs-dark.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="slides.css" />
+  <style id="vault-css"></style>
+  <style id="deck-css"></style>
+</head>
+<body class="view-doc skin-vermilion">
+  <header id="topbar">
+    <div class="traffic-space"></div>
+    <button id="vault-name" class="ghost">…</button>
+    <button id="open-switcher" class="ghost" title="Quick switcher ⌘P">⌘P</button>
+    <button id="open-search" class="ghost" title="Full-text search ⌘⇧F">Search</button>
+    <div id="crumb" class="doc-only"></div>
+    <span id="page-no" class="deck-only"></span>
+    <span id="warn" class="deck-only" hidden></span>
+    <span class="flex deck-only"></span>
+    <span id="status"></span>
+    <div id="reply-mode" class="seg" title="Whether Claude answers a comment as soon as it is submitted">
+      <span class="seg-label">Reply</span>
+      <button data-mode="instant">Instant</button>
+      <button data-mode="later">Later</button>
+    </div>
+    <button id="ask-all" class="primary" title="⌘⇧↵" disabled>Answer all pending</button>
+    <button id="review-doc" class="ghost doc-only learn-only" title="Check every answer (resolved ones included) and log patterns">Review document</button>
+    <button id="edit-toggle" class="ghost" title="⌘E">Edit</button>
+    <button id="export-pdf" class="ghost deck-only" title="Export PDF ⌘⇧E">PDF</button>
+    <button id="present" class="ghost deck-only" title="Present ⌘↵">▶ Present</button>
+    <button id="view-kind" class="ghost" title="Show this file as a document or as slides">View as slides</button>
+    <button id="toggle-panel" class="ghost" title="Comment panel ⌘⇧C">💬</button>
+  </header>
+  <div id="tabbar"></div>
+  <main id="layout">
+    <nav id="sidebar">
+      <div id="sidebar-brand" class="v-only"><img src="brand.svg" alt=""><span>Vermilion</span></div>
+      <button id="sidebar-workspace" class="v-only" title="Recent files and folders"></button>
+      <div id="sidebar-tabs" class="deck-only">
+        <div class="seg small">
+          <button data-tab="files">Files</button>
+          <button data-tab="slides">Slides</button>
+        </div>
+      </div>
+      <div id="tree"></div>
+      <div id="thumbs"></div>
+    </nav>
+    <section id="editor-pane" class="deck-only"><div id="deck-editor"></div></section>
+    <section id="center">
+      <div id="doc-scroll" class="doc-only"><article id="doc" class="markdown-rendered"></article></div>
+      <div id="doc-editor" class="doc-only"></div>
+      <div id="stage" class="deck-only"><div id="stage-inner"></div></div>
+      <div id="notes-box" class="deck-only">
+        <div class="notes-head"><span>Speaker notes</span></div>
+        <div id="notes" class="markdown-rendered"></div>
+      </div>
+    </section>
+    <aside id="comments">
+      <div class="panel-head">
+        <span class="doc-only">Comments</span>
+        <div class="seg small deck-only" id="scope">
+          <button data-scope="slide">This slide</button>
+          <button data-scope="all">All</button>
+        </div>
+        <span class="flex"></span>
+        <button id="comment-slide" class="ghost small deck-only" title="Comment on whole slide ⌘⇧K">+ Comment on slide</button>
+      </div>
+      <div class="panel-bar">
+        <div class="seg small" id="filter" title="To do: waiting to be asked, failed, or with a suggested edit to review">
+          <button data-filter="all">All</button>
+          <button data-filter="todo">To do</button>
+        </div>
+        <span class="flex"></span>
+        <button id="toggle-resolved" class="ghost small" hidden></button>
+      </div>
+      <div class="panel-sub doc-only learn-only">
+        <button id="responder" class="responder"></button>
+      </div>
+      <div id="review-box" class="doc-only learn-only"></div>
+      <div id="threads"></div>
+    </aside>
+  </main>
+  <div id="present-root" hidden><div id="present-inner"></div><div id="present-hud"></div></div>
+  <div id="print-root"></div>
+  <button id="float-comment" class="comment-ui primary" hidden>💬 Comment</button>
+  <div id="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

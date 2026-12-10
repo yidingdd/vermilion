@@ -1,0 +1,34 @@
+#!/bin/sh
+# Open Vermilion: `vermilion`, `vermilion file.md`, `vermilion file.md:42` (line; slide number for a deck)
+# or `vermilion "file.md#Heading"`. Uses /Applications/Vermilion.app if installed, else runs from source.
+# If Vermilion is already running, it switches to the file.
+DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+FILE=""
+if [ -n "$1" ]; then
+  case "$1" in /*) FILE="$1" ;; *) FILE="$(pwd)/$1" ;; esac
+  PLAIN="$(printf '%s' "$FILE" | sed -E 's/(\.[mM][dD])(:[0-9]+|#.*)$/\1/')"
+  [ -f "$PLAIN" ] || { echo "vermilion: no such file: $1" >&2; exit 1; }
+fi
+APP=""
+for a in /Applications/Vermilion.app "$HOME/Applications/Vermilion.app"; do [ -d "$a" ] && APP="$a" && break; done
+if [ -n "$APP" ]; then
+  # Installed app: run its binary so file.md:N / #Heading reach it (a running instance gets them via second-instance),
+  # then bring it to the front.
+  nohup "$APP/Contents/MacOS/Vermilion" ${FILE:+"$FILE"} >>/tmp/vermilion.log 2>&1 &
+  sleep 0.5; open -a "$APP"
+  exit 0
+fi
+# Not installed: run from source.
+[ -f "$DIR/renderer/app.js" ] || (cd "$DIR" && node build.mjs >/dev/null)
+cd "$DIR" && nohup "$DIR/node_modules/.bin/electron" "$DIR" ${FILE:+"$FILE"} >>/tmp/vermilion.log 2>&1 &
+if [ "$(uname)" = Darwin ]; then
+  ( for i in 1 2 3 4 5 6 7 8 9 10; do
+      PID=$(pgrep -f "$DIR/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron" | head -1)
+      if [ -n "$PID" ]; then
+        sleep 0.5
+        osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $PID) to true" >/dev/null 2>&1
+        exit 0
+      fi
+      sleep 0.5
+    done ) &
+fi

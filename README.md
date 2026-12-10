@@ -1,0 +1,162 @@
+# Vermilion
+
+A desktop reader for Markdown **documents** and **slide decks**. You select text and leave a comment in the margin, and Claude answers. Questions get answers. When you ask for a change ("rewrite this", "fix this"), the answer also includes a **suggested edit** shown as a diff, and **Apply** writes it into the file.
+
+The name comes from *zhūpī* (朱批), the vermilion-ink notes emperors wrote in the margins of memorials.
+
+Vermilion replaces two earlier apps, `slide_reader` and `md_doc_reader`. It reads their comment files as they are.
+
+## Requirements
+
+- Node 18+ and npm
+- The [Claude Code](https://claude.com/claude-code) CLI (`claude`) on your `PATH`, logged in. Every answer is a `claude -p` call with read-only tools.
+
+## Install
+
+Build the macOS app and copy it to Applications:
+
+```bash
+npm install
+npm run pack
+```
+
+```bash
+ditto dist/Vermilion-darwin-arm64/Vermilion.app /Applications/Vermilion.app
+```
+
+Then open **Vermilion** from Launchpad or Spotlight. Markdown files also show it under Finder's **Open With**. The app is unsigned: if macOS refuses to open a copy you received from someone else, right-click it and choose **Open** once.
+
+To run from source without packaging, use `npm start`.
+
+To open files from a terminal, put the launcher on your `PATH`. It uses the installed app if there is one, and otherwise runs from source:
+
+```bash
+ln -s "$PWD/bin/vermilion" ~/.local/bin/vermilion
+```
+
+```bash
+vermilion notes.md            # open a file (its folder becomes the workspace)
+vermilion notes.md:42         # at line 42 (for a deck: slide 42)
+vermilion "notes.md#Results"  # at a heading
+```
+
+If Vermilion is already running, the launcher switches the open window to that file. Logs go to `/tmp/vermilion.log`.
+
+## Documents vs decks
+
+A file opens as a **deck** when any of these is true:
+
+- its YAML headmatter has a Slidev key: `layout`, `theme`, `aspectRatio`, `canvasWidth`, `colorSchema`, `transition`, `highlighter`, `drawings`, `mdc` or `themeConfig`
+- its headmatter has `slides: true`
+- it already has a deck comment file
+
+Everything else opens as a **document**. **View as slides / View as document** in the top bar overrides the choice for one file, and Vermilion remembers it. Documents and decks keep separate comment files, so switching the view also switches which comments you see.
+
+Decks support a subset of [Slidev](https://sli.dev) syntax: `---` slide breaks, per-slide frontmatter, the layouts `default`, `center`, `cover`, `intro`, `section`, `statement`, `fact`, `quote`, `end`, `image`, `image-left`/`image-right`, `two-cols` (`::right::`) and `two-cols-header`, `v-click` reveals, speaker notes in a trailing `<!-- ... -->`, and a `style.css` next to the deck. Relative image paths resolve against the deck's folder, and paths starting with `/` against its `public/` folder.
+
+## Commenting
+
+1. Select text (in a deck you can also click an image, or comment on a whole slide with ⌘⇧K).
+2. Press ⌘⇧M or click **💬 Comment**, then type your question.
+3. Claude answers in the side panel. You can reply in the same thread, mark it resolved (✓), or delete it.
+
+**Reply: Instant / Later** sets when Claude answers. *Instant* answers each comment as you post it. *Later* leaves comments **Pending** until you click **Answer all pending** (⌘⇧↵), which answers all of them in one call.
+
+**The comment panel.** While you read a document, each comment card sits in the margin beside the passage it is about and scrolls with the text, in document order. Cards are compact (the question and the start of Claude's answer); click a card or its highlight to open it, which shows the whole thread, any suggested edits and the reply box. Click plain text to close it again. While editing the source, the panel is a plain list.
+
+- **All / To do**: To do lists comments that need you: waiting to be asked, failed, or holding a suggested edit you have not applied or ignored.
+- **Resolved (n)** opens resolved comments in their own list; **← Open comments** goes back.
+
+**When the text changes.** A comment is anchored to the quoted text and the words around it, not to a line number, so it follows the text as the file is edited:
+
+- When you **Apply** a suggested edit that rewrites the commented text, the comment moves to the new wording.
+- When the text is edited elsewhere (another editor, another Claude session), the comment finds it again by its surroundings and similarity. Its card notes that the text changed and shows the original wording.
+- A comment is never silently moved to the same words in a different place: if the passage is gone, the comment is shown as lost (dashed card, beside where the text used to be, and listed under **To do**). **Re-attach…** points it at text you select; 📎 on any open card does the same.
+
+**Editing a comment.** ✎ on your message edits it, as long as Claude has not answered it yet. Once answered, ask a follow-up instead.
+
+Where they are stored:
+
+| File type | Comment file |
+|---|---|
+| Document | `<workspace>/.comments/<path>.json` |
+| Deck | `<deck>.md.comments.json`, next to the deck |
+
+Your Markdown changes only when you click **Apply**, or when you edit it yourself.
+
+## Learn mode
+
+If the workspace folder contains a `_meta/` directory, Vermilion switches documents to Learn mode, which is built for the *Learn with Agent* tutoring workflow:
+
+- Claude acts as a tutor who explains, rather than an editor who proposes changes.
+- **Answer slots** in the document (an exercise followed by an empty answer area) become text boxes. Your answers are written into the file, and Claude grades them in `[!claude]` callouts.
+- **Review document** asks Claude to review the whole file.
+- **Review with** chooses which Claude Code session answers: a new session, or an earlier session for this topic resumed or forked so that it keeps that context.
+- Recurring wording problems are collected into `_meta/expression_patterns.md`.
+
+Without `_meta/`, none of this appears.
+
+## Tabs
+
+Every file you open becomes a tab at the top, so you can keep several documents and decks open and switch between them. Tabs can come from different folders: switching to one in another folder switches the workspace and sidebar too. Each tab remembers its place (the line you were reading, or the slide you were on), and the tab list is kept between launches. Middle-click or × closes a tab.
+
+## Themes
+
+**View → Theme** switches between two colour themes; the choice is remembered.
+
+- **Vermilion** (default): paper and ink, with vermilion reserved for your own annotations and primary actions. Comment anchors are vermilion; the underline and a small marker show their state: dotted for a draft, dashed with a clock for pending, dashed with a spinner while Claude answers, solid with a reply arrow once answered, wavy with ⚠ on error, grey when resolved.
+- **Obsidian**: the original look, with status-coloured highlights and a purple accent.
+
+Both follow the system's light/dark setting. The Vermilion theme is designed for light mode; in dark mode it currently uses the Obsidian dark colours. Slides always keep their own theme and `style.css`.
+
+## Keyboard
+
+| Keys | Action |
+|---|---|
+| ⌘O / ⌘⇧O | Open a file / a folder |
+| ⌘P | Quick switcher |
+| ⌘W | Close the tab |
+| ⌃Tab / ⌃⇧Tab (or ⌘⇧] / ⌘⇧[) | Next / previous tab |
+| ⌘1 … ⌘8, ⌘9 | Go to tab 1–8, or the last tab |
+| ⌘⇧F | Search all files |
+| ⌘N | New deck |
+| ⌘S | Save |
+| ⌘E | Edit source (documents: in place; decks: next to the slide) |
+| ⌘⇧M | Comment on the selection |
+| ⌘⇧K | Comment on the whole slide |
+| ⌘⇧↵ | Answer all pending |
+| ⌘⇧C / ⌘\ | Show or hide the comment panel / the sidebar |
+| ← → | Previous / next slide |
+| ⌘↵ | Present (Esc to leave) |
+| ⌘⇧E | Export the deck as PDF |
+| ⌘F | Find in a document |
+
+## Development
+
+```bash
+npm run dev      # rebuild the renderer on change
+```
+
+Code layout:
+
+- `main.js`: main process (files, watcher, comments, Claude calls, menus).
+- `preload.js`: the `window.api` bridge.
+- `src/app.js`: the shell (file tree, switching between files, modals).
+- `src/docview.js` and `src/deckview.js`: the two views.
+- `src/threads.js`: comment cards, shared by both views.
+
+### Smoke tests
+
+Each test boots the real app against a scratch folder, runs a list of renderer steps and saves a screenshot after each step:
+
+```bash
+cp -R examples /tmp/ver-deck
+VER_VAULT=/tmp/ver-deck VER_OPEN=/tmp/ver-deck/demo.md npx electron test/smoke.js test/steps-deck.js /tmp/ver-shots-deck
+```
+
+```bash
+cp -R examples /tmp/ver-plain
+VER_VAULT=/tmp/ver-plain npx electron test/smoke.js test/steps-plain.js /tmp/ver-shots-plain
+```
+
+`test/steps-doc.js` needs a Learn workspace: a folder holding `_meta/` and an `llm_inference/` topic.

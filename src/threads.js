@@ -1,0 +1,168 @@
+// Comment thread cards and the comment panel header, shared by both views.
+import { renderComment } from './markdown.js';
+import { api, $, h, S, flash, fmtTime, composer } from './ui.js';
+
+export const threadStatus = (t) => (t.resolved ? 'resolved' : t.status);
+export const pendingThreads = () => S.comments.threads.filter((t) => !t.resolved && (t.status === 'pending' || t.status === 'error'));
+
+// "To do": waiting to be asked, failed, or holding a suggested edit nobody has applied or ignored yet.
+const openEdits = (t) => t.messages.reduce((n, m) => n + (m.edits || []).filter((e) => e.status === 'proposed' || e.status === 'failed').length, 0);
+export const needsAction = (t) => !t.resolved && (t.status === 'pending' || t.status === 'error' || openEdits(t) > 0 || !!S.orphans?.has(t.id));
+
+// Which threads the panel lists: the resolved drawer, or open threads under the current filter.
+export function panelThreads(threads) {
+  if (S.showResolved) return threads.filter((t) => t.resolved);
+  const open = threads.filter((t) => !t.resolved);
+  return S.filter === 'todo' ? open.filter(needsAction) : open;
+}
+
+const STATUS_LABEL = { pending: 'Pending', running: 'Claude is answering…', answered: 'Answered', error: 'Error', resolved: 'Resolved' };
+const EDIT_LABEL = { proposed: 'Suggested edit', applied: 'Applied', rejected: 'Ignored', failed: 'Apply failed' };
+const VERDICT = { correct: 'Review ✓', partial: 'Review ~', wrong: 'Review ✗' };
+
+// Line diff of one edit: shared leading/trailing lines are context.
+function diffView(e) {
+  const a = e.find.split('\n'), b = e.replace.split('\n');
+  let p = 0; while (p < a.length && p < b.length && a[p] === b[p]) p++;
+  let s = 0; while (s < a.length - p && s < b.length - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++;
+  const rows = [];
+  const ctx = (l) => rows.push(h('div', { class: 'd ctx' }, l || ' '));
+  a.slice(Math.max(0, p - 2), p).forEach(ctx);
+  a.slice(p, a.length - s).forEach((l) => rows.push(h('div', { class: 'd del' }, l || ' ')));
+  b.slice(p, b.length - s).forEach((l) => rows.push(h('div', { class: 'd add' }, l || ' ')));
+  a.slice(a.length - s, a.length - s + 2).forEach(ctx);
+  return h('div', { class: 'diff' }, rows);
+}
+
+function editsView(t, m) {
+  const rel = S.rel;
+  const open = m.edits.filter((e) => e.status === 'proposed' || e.status === 'failed').length;
+  return h('div', { class: 'edits' },
+    m.edits.map((e, i) => h('div', { class: `edit e-${e.status}` },
+      h('div', { class: 'edit-head' },
+        h('span', { class: 'edit-label' }, `${EDIT_LABEL[e.status] || e.status}${m.edits.length > 1 ? ` ${i + 1}` : ''}`),
+        h('span', { class: 'spacer' }),
+        e.status === 'proposed' || e.status === 'failed'
+          ? [h('button', { class: 'small primary', onclick: async () => { const r = await api.edits.apply(rel, t.id, m.id, i); if (r.failed) flash('Some edits could not be applied; see the card for details'); } }, e.status === 'failed' ? 'Retry apply' : 'Apply'),
+            h('button', { class: 'small', onclick: () => api.edits.reject(rel, t.id, m.id, i) }, 'Ignore')]
+          : e.status === 'rejected' ? h('button', { class: 'small ghost', onclick: () => api.edits.reopen(rel, t.id, m.id, i) }, 'Restore') : null),
+      e.error ? h('div', { class: 'error' }, e.error) : null,
+      diffView(e))),
+    open > 1 ? h('button', { class: 'small primary apply-all', onclick: () => api.edits.apply(rel, t.id, m.id, null) }, `Apply all (${open})`) : null);
+}
+
+function editsChip(m) {
+  const open = m.edits.filter((e) => e.status === 'proposed' || e.status === 'failed').length;
+  const label = open ? `✎ ${open} suggested edit${open > 1 ? 's' : ''} to review` : `✎ ${m.edits.length} edit${m.edits.length > 1 ? 's' : ''} · ${EDIT_LABEL[m.edits[0].status] || ''}`;
+  return h('div', { class: `edits-chip${open ? ' open' : ''}` }, label);
+}
+
+function costBadge(u) {
+  if (!u || u.cost == null) return null;
+  // md reader stored the batch total + batch size; slide reader stored a per-thread cost.
+  const per = u.batch ? u.cost / u.batch : u.cost;
+  const title = (u.batch ? `Cache write ${u.cacheWrite ?? '?'} · cache read ${u.cacheRead ?? '?'} · ${u.batch} in this batch ` : '') + '(list price; not what a subscription is actually charged)';
+  return h('span', { class: 'cost', title }, '$' + per.toFixed(2));
+}
+
+// opts: { orphan, anchorView(anchor) -> Node, onClick(thread), ask(ids) }
+export function threadCard(t, opts) {
+  const rel = S.rel;
+  const st = threadStatus(t);
+  // Collapsed: the question and Claude's latest answer, clipped; the rest folds into "N more".
+  const collapsed = !!opts.collapsed;
+  let shown = t.messages;
+  if (collapsed && t.messages.length > 2) {
+    const lastClaude = [...t.messages].reverse().find((m) => m.role === 'claude');
+    shown = [t.messages[0], lastClaude].filter((m, i, a) => m && a.indexOf(m) === i);
+  }
+  const hidden = t.messages.length - shown.length;
+  // Your message can be edited until Claude answers it.
+  const editable = (m) => m.role === 'user' && st !== 'running' && !t.resolved
+    && !t.messages.slice(t.messages.indexOf(m) + 1).some((x) => x.role === 'claude');
+  const startEdit = (m, e) => {
+    const body = e.target.closest('.msg').querySelector('.msg-body');
+    const box = composer({
+      value: m.text, autofocus: true, hint: 'Enter to save · Esc to cancel',
+      onSubmit: (v) => api.comments.editMessage(rel, t.id, m.id, v),
+      onCancel: () => box.replaceWith(body),
+    });
+    body.replaceWith(box);
+  };
+  const msgs = shown.map((m) => h('div', { class: `msg ${m.role}` },
+    h('div', { class: 'msg-head' },
+      h('span', { class: 'who' }, m.role === 'user' ? 'Me' : 'Claude'),
+      h('span', { class: 'when' }, fmtTime(m.ts)),
+      m.editedAt ? h('span', { class: 'edited', title: 'Edited ' + fmtTime(m.editedAt) }, 'edited') : null,
+      costBadge(m.usage),
+      editable(m) ? h('button', { class: 'icon edit-msg', title: 'Edit (until Claude answers)', onclick: (e) => startEdit(m, e) }, '✎') : null,
+      h('button', { class: 'icon', title: 'Delete this message', onclick: () => api.comments.removeMessage(rel, t.id, m.id) }, '×')),
+    h('div', { class: 'msg-body markdown-rendered', html: renderComment(m.text) }),
+    m.edits?.length ? (collapsed ? editsChip(m) : editsView(t, m)) : null));
+  if (hidden > 0) msgs.splice(1, 0, h('div', { class: 'more-replies' }, `${hidden} more ${hidden === 1 ? 'reply' : 'replies'}`));
+
+  const actions = [];
+  if (st === 'pending' || st === 'error') actions.push(h('button', { class: 'primary small', onclick: () => opts.ask([t.id]) }, st === 'error' ? 'Retry' : 'Ask now'));
+  if (st === 'running') actions.push(h('span', { class: 'spinner' }), h('button', { class: 'small', onclick: () => api.cancel(rel) }, 'Cancel'));
+
+  return h('div', {
+    class: `thread status-${st}${t.id === S.activeThread ? ' active' : ''}${collapsed ? ' collapsed' : ''}${opts.orphan ? ' orphan' : ''}${S.reattach === t.id ? ' reattaching' : ''}`, 'data-id': t.id,
+    onclick: (e) => { if (!e.target.closest('button, textarea, a, .diff')) opts.onClick(t); },
+  },
+  h('div', { class: 'thread-head' },
+    h('span', { class: `badge ${st}` }, STATUS_LABEL[st]),
+    t.kind === 'grade' ? h('span', { class: 'badge grade', title: t.question || '' }, 'Grade · question changed') : null,
+    opts.orphan ? h('span', { class: 'badge orphan', title: 'The original text has changed and cannot be found' }, 'Text changed') : null,
+    h('span', { class: 'spacer' }),
+    opts.reattach && !opts.orphan && !collapsed ? h('button', { class: 'icon', title: 'Point this comment at different text', onclick: () => opts.reattach(t) }, '📎') : null,
+    h('button', { class: 'icon', title: t.resolved ? 'Reopen' : 'Mark resolved', onclick: () => api.comments.resolve(rel, t.id, !t.resolved) }, t.resolved ? '↺' : '✓'),
+    h('button', { class: 'icon', title: 'Delete whole thread', onclick: () => { if (confirm('Delete this comment thread?')) api.comments.remove(rel, t.id); } }, '🗑')),
+  opts.anchorView(t.anchor),
+  S.reattach === t.id
+    ? h('div', { class: 'reattach-note' }, 'Select the text this comment should point to, then click “📎 Attach here”. ', h('button', { class: 'small', onclick: () => opts.cancelReattach?.() }, 'Cancel'))
+    : opts.orphan && opts.reattach ? h('div', { class: 'reattach-note' }, 'The text this comment was on has changed or been removed. ', h('button', { class: 'small', onclick: () => opts.reattach(t) }, 'Re-attach…')) : null,
+  msgs,
+  t.error ? h('div', { class: 'error' }, t.error) : null,
+  actions.length ? h('div', { class: 'actions' }, actions) : null,
+  t.review && !collapsed ? h('div', { class: `review-note v-${t.review.verdict}` },
+    h('span', { class: 'rv' }, VERDICT[t.review.verdict] || t.review.verdict),
+    h('div', { class: 'markdown-rendered', html: renderComment(t.review.note) })) : null,
+  !collapsed && st !== 'running' && !t.resolved ? composer({ placeholder: 'Follow up…', onSubmit: async (v) => { await api.comments.reply(rel, t.id, v); if (S.replyMode === 'instant') opts.ask([t.id]); } }) : null);
+}
+
+// Panel header + top bar counters. Grade threads (Learn) are not listed in the panel.
+export function renderPanelChrome() {
+  const pend = pendingThreads().length;
+  const askAll = $('#ask-all');
+  askAll.textContent = pend ? `Answer all pending (${pend})` : 'Answer all pending';
+  askAll.disabled = !pend;
+  const runningN = S.comments.threads.filter((t) => t.status === 'running').length;
+  const status = $('#status');
+  status.textContent = runningN ? `Claude is answering ${runningN}…` : '';
+  status.classList.toggle('busy', !!runningN);
+  const listed = S.comments.threads.filter((t) => t.kind !== 'grade');
+  const resolvedN = listed.filter((t) => t.resolved).length;
+  const tr = $('#toggle-resolved');
+  tr.textContent = S.showResolved ? '← Open comments' : `Resolved (${resolvedN})`;
+  tr.hidden = !resolvedN && !S.showResolved;
+  tr.classList.toggle('on', S.showResolved);
+  const f = $('#filter');
+  f.hidden = S.showResolved;
+  const counts = { all: listed.filter((t) => !t.resolved).length, todo: listed.filter(needsAction).length };
+  for (const b of f.querySelectorAll('button')) {
+    b.classList.toggle('on', b.dataset.filter === (S.filter || 'all'));
+    b.textContent = `${b.dataset.filter === 'todo' ? 'To do' : 'All'} ${counts[b.dataset.filter]}`;
+  }
+}
+
+// Keep an in-progress reply when the panel re-renders while typing.
+export function keepTyping(container, render) {
+  const focused = document.activeElement;
+  const focusedThread = focused?.closest?.('.thread')?.dataset.id;
+  const focusedValue = focused?.tagName === 'TEXTAREA' && container.contains(focused) ? focused.value : null;
+  render();
+  if (focusedThread && focusedValue != null) {
+    const ta = container.querySelector(`.thread[data-id="${focusedThread}"] textarea`);
+    if (ta) { ta.value = focusedValue; ta.focus(); }
+  }
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F3EA"/><stop offset="1" stop-color="#EDE5D4"/></linearGradient>
+  <linearGradient id="ver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cf4232"/><stop offset="0.6" stop-color="#bf382c"/><stop offset="1" stop-color="#a62c21"/></linearGradient>
+  <filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="2.6" stdDeviation="3.6" flood-color="#3a2a14" flood-opacity="0.28"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="3.2" numOctaves="2" seed="2" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.22  0 0 0 0 0.1  0 0 0 0.08 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  <filter id="brush" x="-20%" y="-10%" width="140%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09 0.025" numOctaves="3" seed="6" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="2.6" result="s"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.6 0.012" numOctaves="2" seed="9" result="d"/>
+    <feColorMatrix in="d" type="matrix" values="0 0 0 0 0.96  0 0 0 0 0.94  0 0 0 0 0.9  0 0 0 2.2 -1.45" result="dry"/>
+    <feComposite in="dry" in2="s" operator="in" result="dryIn"/>
+    <feMerge><feMergeNode in="s"/><feMergeNode in="dryIn"/></feMerge></filter>
+  <filter id="line" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><feTurbulence type="fractalNoise" baseFrequency="0.08 0.3" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.1"/></filter>
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.25" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.4"/></filter>
+</defs>
+<g transform="translate(100 100) scale(3.6786) translate(-8 -8)">
+  <rect x="8" y="8" width="224" height="224" rx="51" fill="url(#paper)" filter="url(#sh)"/>
+  <rect x="8" y="8" width="224" height="224" rx="51" fill="#fff" filter="url(#grain)"/>
+  <g stroke="#302C27" stroke-width="5" stroke-linecap="round" filter="url(#line)"><path d="M61 67 H151"/><path d="M61 88 H126"/><path d="M61 109 H151"/><path d="M61 130 H139"/><path d="M61 151 H109"/></g><path d="M180 62 C167 80 168 104 171 123 C175 145 167 164 154 176 C180 164 184 144 180 119 C177 97 182 79 187 62Z" fill="url(#ver)" filter="url(#brush)"/><circle cx="192" cy="101" r="5.2" fill="#BF382C" filter="url(#rough)"/><circle cx="186" cy="88" r="1.6" fill="#BF382C" opacity="0.7"/>
+</g></svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf3"/><stop offset="1" stop-color="#efe7ff"/></linearGradient>
+    <linearGradient id="handle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d4fe8"/><stop offset="0.5" stop-color="#9c84ff"/><stop offset="1" stop-color="#5134c9"/></linearGradient>
+    <linearGradient id="tip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4ead8"/><stop offset="0.55" stop-color="#2a2140"/><stop offset="1" stop-color="#e3402c"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity="0.2"/></filter>
+    <filter id="sh2" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="10" dy="16" stdDeviation="14" flood-color="#2a1570" flood-opacity="0.35"/></filter>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.025 0.06" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#sh)"/>
+  <!-- ink trail forming a speech bubble outline -->
+  <path filter="url(#ink)" fill="none" stroke="#e3402c" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"
+        d="M600 300 H330 A90 90 0 0 0 240 390 V560 A90 90 0 0 0 330 650 H360 L330 760 L470 650 H600 A90 90 0 0 0 690 560 V470"/>
+  <g fill="#7c5cff" opacity="0.5"><rect x="320" y="420" width="250" height="26" rx="13"/><rect x="320" y="490" width="200" height="26" rx="13"/></g>
+  <!-- the brush, writing the last stroke -->
+  <g transform="rotate(35 700 380)" filter="url(#sh2)">
+    <rect x="672" y="70" width="56" height="300" rx="28" fill="url(#handle)"/>
+    <rect x="668" y="340" width="64" height="40" rx="10" fill="#d9cffc"/>
+    <path d="M668 378 C 664 430, 680 480, 700 520 C 720 480, 736 430, 732 378 Z" fill="url(#tip)"/>
+  </g>
+</svg>

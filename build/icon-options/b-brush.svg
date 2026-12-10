@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a7a"/><stop offset="1" stop-color="#1c1440"/></linearGradient>
+    <filter id="s" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity="0.3"/></filter>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a4d"/><stop offset="1" stop-color="#d42f1f"/></linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#s)"/>
+  <!-- faint text lines -->
+  <g fill="#8f7fe0" opacity="0.35">
+    <rect x="230" y="300" width="420" height="22" rx="11"/><rect x="230" y="370" width="360" height="22" rx="11"/>
+    <rect x="230" y="440" width="400" height="22" rx="11"/><rect x="230" y="510" width="300" height="22" rx="11"/>
+    <rect x="230" y="580" width="380" height="22" rx="11"/><rect x="230" y="650" width="330" height="22" rx="11"/>
+  </g>
+  <!-- vermilion brush tick (the emperor's mark) -->
+  <path filter="url(#ink)" d="M300 560 C 360 600, 410 660, 450 730 C 520 560, 640 400, 800 270 C 650 430, 540 600, 470 790 C 455 820, 430 820, 415 795 C 380 720, 340 650, 300 560 Z" fill="url(#stroke)"/>
+</svg>

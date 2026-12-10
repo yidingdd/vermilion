@@ -1,0 +1,35 @@
+{
+  "name": "vermilion",
+  "productName": "Vermilion",
+  "version": "0.5.0",
+  "description": "Read Markdown documents and Slidev-style decks, comment in the margin, and let Claude answer",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "dev": "node build.mjs --watch",
+    "pack": "node build/pack.mjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@codemirror/lang-markdown": "^6.5.2",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@vscode/markdown-it-katex": "^1.1.2",
+    "chokidar": "^6.0.0",
+    "codemirror": "^6.0.2",
+    "highlight.js": "^11.12.0",
+    "katex": "^0.19.1",
+    "markdown-it": "^15.0.3",
+    "yaml": "^2.8.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.4.1",
+    "esbuild": "^0.28.2"
+  },
+  "bin": {
+    "vermilion": "bin/vermilion"
+  }
+}

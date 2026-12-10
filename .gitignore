@@ -1,0 +1,7 @@
+node_modules/
+dist/
+renderer/app.js
+renderer/app.js.map
+renderer/vendor/
+.DS_Store
+*.comments.json

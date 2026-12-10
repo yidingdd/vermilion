@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6ec"/><stop offset="1" stop-color="#ecdfc6"/></linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a52"/><stop offset="0.55" stop-color="#e8402a"/><stop offset="1" stop-color="#b8241a"/></linearGradient>
+    <filter id="brush" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.05" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="18"/></filter>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity="0.35"/></filter>
+    <filter id="glow"><feGaussianBlur stdDeviation="30"/></filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#sh)"/>
+  <circle cx="500" cy="470" r="230" fill="#e8402a" opacity="0.10" filter="url(#glow)"/>
+  <!-- brush ring: thick at left, thinning to the top-right, then the tail flicks down-left -->
+  <path filter="url(#brush)" fill="url(#ink)" d="
+    M 640 250
+    C 540 205, 360 225, 300 340
+    C 240 455, 280 600, 400 650
+    C 470 680, 560 676, 630 640
+    C 720 590, 760 500, 735 405
+    C 722 355, 700 320, 672 298
+    C 700 330, 712 370, 712 410
+    C 714 500, 660 580, 580 610
+    C 520 632, 450 628, 400 600
+    L 330 760
+    C 322 776, 302 772, 304 754
+    L 330 590
+    C 280 540, 268 460, 300 395
+    C 340 310, 450 262, 560 262
+    C 590 262, 618 266, 640 250 Z"/>
+  <!-- three dots: "typing…" -->
+  <g fill="#2b2320">
+    <circle cx="430" cy="455" r="30"/><circle cx="515" cy="455" r="30"/><circle cx="600" cy="455" r="30"/>
+  </g>
+</svg>
