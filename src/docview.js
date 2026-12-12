@@ -435,7 +435,7 @@ function focusThread(id, { scrollDoc = true } = {}) {
   const changed = S.activeThread !== id;
   S.activeThread = id;
   for (const m of els.doc.querySelectorAll('mark.cmt')) m.classList.toggle('active', m.dataset.thread === id);
-  document.body.classList.remove('hide-comments');
+  document.body.classList.remove('hide-comments'); localStorage.setItem('hideComments', '');
   if (changed) renderThreads(); // the active card expands; the rest stay compact
   if (scrollDoc) { jumpToThread(id); return; }
   if (alignedMode()) {
@@ -511,7 +511,7 @@ function startDraft() {
   if (S.reattach) { attachHere(anchor); return; }
   window.getSelection().removeAllRanges();
   S.draft = { anchor };
-  document.body.classList.remove('hide-comments');
+  document.body.classList.remove('hide-comments'); localStorage.setItem('hideComments', '');
   paintMarks();
   renderThreads();
   requestAnimationFrame(() => $('.draft textarea', els.threads)?.focus());

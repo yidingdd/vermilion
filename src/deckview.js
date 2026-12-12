@@ -275,7 +275,7 @@ function focusThread(id) {
   const changed = S.activeThread !== id;
   S.activeThread = id;
   for (const m of $$('[data-thread]', els.stageInner).concat($$('[data-thread]', els.notes))) m.classList.toggle('active', m.dataset.thread === id);
-  document.body.classList.remove('hide-comments');
+  document.body.classList.remove('hide-comments'); localStorage.setItem('hideComments', '');
   if (changed) renderThreads(); // the active card expands; the rest stay compact
   $(`.thread[data-id="${id}"]`, els.threads)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -371,7 +371,7 @@ async function startDraft(kind) {
   // Snapshot before the draft highlight is painted.
   const snapshot = await snapshotStage();
   S.draft = { anchor, snapshot };
-  document.body.classList.remove('hide-comments');
+  document.body.classList.remove('hide-comments'); localStorage.setItem('hideComments', '');
   paintMarks();
   renderThreads();
   requestAnimationFrame(() => $('.draft textarea', els.threads)?.focus());

@@ -370,7 +370,12 @@ for (const b of $$('#reply-mode button')) {
 }
 for (const b of $$('#sidebar-tabs button')) b.addEventListener('click', () => setSidebar(b.dataset.tab));
 
-const togglePanel = () => { document.body.classList.toggle('hide-comments'); requestAnimationFrame(() => deckView.fitStage()); };
+const togglePanel = () => {
+  const hidden = document.body.classList.toggle('hide-comments');
+  localStorage.setItem('hideComments', hidden ? '1' : '');
+  requestAnimationFrame(() => deckView.fitStage());
+};
+if (localStorage.getItem('hideComments')) document.body.classList.add('hide-comments');
 const toggleSidebar = () => { document.body.classList.toggle('hide-sidebar'); requestAnimationFrame(() => deckView.fitStage()); };
 
 els.vaultName.addEventListener('click', recentModal);
@@ -380,6 +385,7 @@ els.kindBtn.addEventListener('click', toggleKind);
 $('#open-switcher').addEventListener('click', quickSwitch);
 $('#open-search').addEventListener('click', searchModal);
 $('#toggle-panel').addEventListener('click', togglePanel);
+$('#hide-panel').addEventListener('click', togglePanel);
 $('#edit-toggle').addEventListener('click', () => view()?.toggleEdit());
 $('#ask-all').addEventListener('click', () => ask(null));
 $('#toggle-resolved').addEventListener('click', () => {

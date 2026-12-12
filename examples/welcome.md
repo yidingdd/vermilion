@@ -8,7 +8,7 @@ Vermilion is a reader for Markdown **documents** and **slide decks** where you c
 2. Click **💬 Comment** (or press ⌘⇧M) and type a question or a request, e.g. *"Is this sentence clear?"*
 3. Claude answers in the side panel. If you asked for a change, the reply comes with a **suggested edit** shown as a diff: **Apply** writes it into the file.
 
-The top bar's **Reply: Instant / Later** switch decides whether Claude answers each comment right away, or leaves it **Pending** until you click **Answer all pending** (⌘⇧↵), which answers every pending comment in one call.
+The comment panel's **Reply: Instant / Later** switch decides whether Claude answers each comment right away, or leaves it **Pending** until you click **Answer all pending** (⌘⇧↵), which answers every pending comment in one call.
 
 Comments are stored next to your files (`.comments/` for documents, `<deck>.md.comments.json` for decks). Your Markdown is only changed when you click **Apply**.
 

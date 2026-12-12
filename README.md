@@ -66,6 +66,10 @@ Decks support a subset of [Slidev](https://sli.dev) syntax: `---` slide breaks, 
 
 - **All / To do**: To do lists comments that need you: waiting to be asked, failed, or holding a suggested edit you have not applied or ignored.
 - **Resolved (n)** opens resolved comments in their own list; **← Open comments** goes back.
+- As in Google Docs, a card shows a status label only while it needs attention (pending, answering, error). Once Claude has answered, the ✓ in the card header turns vermilion: click it to resolve. Resolved cards have **Reopen**.
+- The top of the panel holds the Claude controls: **Reply: Instant / Later**, **Answer all pending** and, for documents, **Review**. **»** hides the panel (💬 in the top bar or ⌘⇧C brings it back); Vermilion remembers the choice.
+
+**Slides.** A comment stays on its slide. If its text changes or disappears, it stays there marked **Text changed**; it moves only when the very same text turns up on another slide (the slide was moved).
 
 **When the text changes.** A comment is anchored to the quoted text and the words around it, not to a line number, so it follows the text as the file is edited:
 

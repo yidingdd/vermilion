@@ -23,18 +23,17 @@
     <span id="warn" class="deck-only" hidden></span>
     <span class="flex deck-only"></span>
     <span id="status"></span>
-    <div id="reply-mode" class="seg" title="Whether Claude answers a comment as soon as it is submitted">
-      <span class="seg-label">Reply</span>
-      <button data-mode="instant">Instant</button>
-      <button data-mode="later">Later</button>
+    <div class="tb-group" id="tb-view">
+      <button id="edit-toggle" class="ghost" title="⌘E">Edit</button>
+      <button id="view-kind" class="ghost" title="Show this file as a document or as slides">View as slides</button>
     </div>
-    <button id="ask-all" class="primary" title="⌘⇧↵" disabled>Answer all pending</button>
-    <button id="review-doc" class="ghost doc-only learn-only" title="Check every answer (resolved ones included) and log patterns">Review document</button>
-    <button id="edit-toggle" class="ghost" title="⌘E">Edit</button>
-    <button id="export-pdf" class="ghost deck-only" title="Export PDF ⌘⇧E">PDF</button>
-    <button id="present" class="ghost deck-only" title="Present ⌘↵">▶ Present</button>
-    <button id="view-kind" class="ghost" title="Show this file as a document or as slides">View as slides</button>
-    <button id="toggle-panel" class="ghost" title="Comment panel ⌘⇧C">💬</button>
+    <div class="tb-group deck-only" id="tb-deck">
+      <button id="export-pdf" class="ghost" title="Export PDF ⌘⇧E">PDF</button>
+      <button id="present" class="ghost" title="Present ⌘↵">▶ Present</button>
+    </div>
+    <div class="tb-group" id="tb-panel">
+      <button id="toggle-panel" class="ghost" title="Comment panel ⌘⇧C">💬</button>
+    </div>
   </header>
   <div id="tabbar"></div>
   <main id="layout">
@@ -70,6 +69,16 @@
         <span class="flex"></span>
         <button id="comment-slide" class="ghost small deck-only" title="Comment on whole slide ⌘⇧K">+ Comment on slide</button>
       </div>
+      <div class="panel-actions">
+        <div id="reply-mode" class="seg small" title="Whether Claude answers a comment as soon as it is submitted">
+          <span class="seg-label">Reply</span>
+          <button data-mode="instant">Instant</button>
+          <button data-mode="later">Later</button>
+        </div>
+        <span class="flex"></span>
+        <button id="review-doc" class="ghost small doc-only learn-only" title="Check every answer (resolved ones included) and log patterns">Review</button>
+        <button id="ask-all" class="primary small" title="⌘⇧↵" disabled>Answer all pending</button>
+      </div>
       <div class="panel-bar">
         <div class="seg small" id="filter" title="To do: waiting to be asked, failed, or with a suggested edit to review">
           <button data-filter="all">All</button>
@@ -77,6 +86,7 @@
         </div>
         <span class="flex"></span>
         <button id="toggle-resolved" class="ghost small" hidden></button>
+        <button id="hide-panel" class="ghost small" title="Hide comments ⌘⇧C (💬 in the top bar brings them back)">»</button>
       </div>
       <div class="panel-sub doc-only learn-only">
         <button id="responder" class="responder"></button>

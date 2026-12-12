@@ -845,3 +845,15 @@ body.skin-vermilion:not(.theme-dark) #topbar { background: var(--background-prim
 .thread.reattaching { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tk-draft) 45%, transparent); }
 .msg-head .edited { font-style: italic; }
 .msg-head button.edit-msg + button.icon { margin-left: 0; }
+
+/* Resolve, Google Docs style: a check in the card header; answered threads show it in colour. */
+.thread-head .icon.resolve.ready { color: var(--tk-ok); font-weight: 600; }
+.thread-head .reopen { font-size: 11px; padding: 1px 8px; }
+#hide-panel { font-size: 14px; line-height: 1; padding: 2px 6px; color: var(--text-muted); }
+body.skin-vermilion:not(.theme-dark) .thread-head .icon.resolve.ready { color: var(--brand, #A62B21); }
+
+/* Top bar: view controls grouped, a thin rule between groups. Claude controls live in the panel. */
+.tb-group { display: flex; align-items: center; gap: 2px; padding-left: 8px; margin-left: 4px; border-left: 1px solid var(--background-modifier-border); }
+#status:empty + .tb-group, #tb-view { border-left: none; }
+.panel-actions { display: flex; align-items: center; gap: 6px; padding: 8px 12px 6px 14px; flex-wrap: wrap; }
+.panel-actions #ask-all { white-space: nowrap; }

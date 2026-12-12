@@ -110,12 +110,14 @@ export function threadCard(t, opts) {
     onclick: (e) => { if (!e.target.closest('button, textarea, a, .diff')) opts.onClick(t); },
   },
   h('div', { class: 'thread-head' },
-    h('span', { class: `badge ${st}` }, STATUS_LABEL[st]),
+    st === 'answered' || st === 'resolved' ? null : h('span', { class: `badge ${st}` }, STATUS_LABEL[st]),
     t.kind === 'grade' ? h('span', { class: 'badge grade', title: t.question || '' }, 'Grade · question changed') : null,
     opts.orphan ? h('span', { class: 'badge orphan', title: 'The original text has changed and cannot be found' }, 'Text changed') : null,
     h('span', { class: 'spacer' }),
     opts.reattach && !opts.orphan && !collapsed ? h('button', { class: 'icon', title: 'Point this comment at different text', onclick: () => opts.reattach(t) }, '📎') : null,
-    h('button', { class: 'icon', title: t.resolved ? 'Reopen' : 'Mark resolved', onclick: () => api.comments.resolve(rel, t.id, !t.resolved) }, t.resolved ? '↺' : '✓'),
+    t.resolved
+      ? h('button', { class: 'small reopen', title: 'Reopen this comment', onclick: () => api.comments.resolve(rel, t.id, false) }, 'Reopen')
+      : h('button', { class: `icon resolve${st === 'answered' ? ' ready' : ''}`, title: 'Resolve (hides it in the Resolved list)', onclick: () => api.comments.resolve(rel, t.id, true) }, '✓'),
     h('button', { class: 'icon', title: 'Delete whole thread', onclick: () => { if (confirm('Delete this comment thread?')) api.comments.remove(rel, t.id); } }, '🗑')),
   opts.anchorView(t.anchor),
   S.reattach === t.id
@@ -160,9 +162,18 @@ export function keepTyping(container, render) {
   const focused = document.activeElement;
   const focusedThread = focused?.closest?.('.thread')?.dataset.id;
   const focusedValue = focused?.tagName === 'TEXTAREA' && container.contains(focused) ? focused.value : null;
+  // Re-rendering replaces every card: the list briefly empties and cards above may grow or shrink.
+  // Keep the scroll position, and keep the active card at the same height on screen.
+  const top = container.scrollTop;
+  const pin = (id) => id && container.querySelector(`.thread[data-id="${id}"]`);
+  const before = pin(S.activeThread);
+  const offset = before ? before.getBoundingClientRect().top : null;
   render();
+  container.scrollTop = top;
+  const after = pin(S.activeThread);
+  if (after && offset != null && !container.querySelector('.track')) container.scrollTop += after.getBoundingClientRect().top - offset;
   if (focusedThread && focusedValue != null) {
     const ta = container.querySelector(`.thread[data-id="${focusedThread}"] textarea`);
-    if (ta) { ta.value = focusedValue; ta.focus(); }
+    if (ta) { ta.value = focusedValue; ta.focus({ preventScroll: true }); }
   }
 }
