@@ -18,11 +18,13 @@ I wanted something closer to reading with a pencil in hand: a properly rendered 
 
 ### Why “Vermilion”
 
-For centuries, Chinese readers kept a second voice on the page. Scholars read with a brush of vermilion ink beside the black: they circled a phrase, argued with a line, wrote a question between the columns. Later readers copied those red notes along with the book, so a classic often reached the next generation with its margins already full. At court the practice had a name of its own, 朱批 (*zhūpī*), “vermilion annotation”: reports went up in black ink and came back with red notes written in the margins and between the lines, sometimes a single word, sometimes longer than the report itself.
+For centuries, Chinese readers have kept a second voice on the page. Scholars read with a brush of vermilion ink beside the black: circling a phrase, questioning a passage, or leaving a thought between the lines. Some of these annotations were copied and passed down with the text, carrying the voices of earlier readers into the hands of later ones.
 
-The ink was cinnabar, ground on its own inkstone apart from the black: the colour of the reader answering the text.
+A book was not simply something to be read, but something to be in conversation with.
 
-Vermilion keeps that arrangement. The text stays in black. Your questions, and the conversation they start, sit beside it in red.
+Vermilion takes its inspiration from this tradition.
+
+The text stays in black. Your questions, and the conversation they start, sit beside it in red.
 
 ## What it does
 
