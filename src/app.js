@@ -89,7 +89,7 @@ async function openFile(rel, { line, align, slide } = {}) {
   if (my !== opening) return;
   S.rel = rel;
   S.kind = kind;
-  S.comments = comments;
+  S.comments = Array.isArray(comments?.threads) ? comments : { ...comments, threads: [] };
   localStorage.setItem('lastFile:' + S.vault, rel);
   trackRecent(rel);
   document.body.classList.toggle('view-doc', kind === 'doc');
@@ -404,7 +404,7 @@ els.floatBtn.addEventListener('click', () => view()?.startDraft());
 
 api.onCommentsChanged(({ rel, data }) => {
   if (rel !== S.rel) return;
-  S.comments = data;
+  S.comments = Array.isArray(data?.threads) ? data : { ...data, threads: [] };
   view()?.commentsChanged();
 });
 

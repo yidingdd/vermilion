@@ -881,3 +881,5 @@ body.skin-vermilion:not(.theme-dark) .thread.collapsed .quote { background: #F5F
 body.skin-vermilion:not(.theme-dark) .thread-head .icon.resolve.ready { color: var(--brand); }
 .thread.collapsed .thread-head .icon { opacity: 0; transition: opacity 0.12s; }
 .thread.collapsed:hover .thread-head .icon { opacity: 1; }
+
+#panel-notice { margin: 8px 12px 0; padding: 6px 10px; font-size: 12px; line-height: 1.45; color: var(--text-muted); background: var(--background-modifier-hover); border-radius: 6px; }

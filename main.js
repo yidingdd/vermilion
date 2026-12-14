@@ -96,14 +96,19 @@ async function kindOf(rel) {
   const file = abs(rel);
   const forced = (loadConfig().viewAs || {})[file];
   if (forced === 'doc' || forced === 'slides') return forced;
-  if (fs.existsSync(file + DECK_SIDECAR)) return 'slides'; // commented on as a deck before
+  if (isDeckSidecar(file + DECK_SIDECAR)) return 'slides'; // commented on as a deck before
   const src = await fsp.readFile(file, 'utf8').catch(() => '');
   return (await kindLib()).detectKind(src);
+}
+// Only a Vermilion deck comment file counts: other tools also write "<file>.md.comments.json".
+function isDeckSidecar(p) {
+  try { const d = JSON.parse(fs.readFileSync(p, 'utf8')); return !!d && !Array.isArray(d) && Array.isArray(d.threads); }
+  catch { return false; }
 }
 async function setKind(rel, kind) {
   const file = abs(rel);
   const src = await fsp.readFile(file, 'utf8').catch(() => '');
-  const auto = fs.existsSync(file + DECK_SIDECAR) ? 'slides' : (await kindLib()).detectKind(src);
+  const auto = isDeckSidecar(file + DECK_SIDECAR) ? 'slides' : (await kindLib()).detectKind(src);
   updateConfig((c) => {
     c.viewAs = c.viewAs || {};
     if (kind === auto) delete c.viewAs[file]; else c.viewAs[file] = kind;
@@ -174,15 +179,56 @@ function withLock(key, fn) {
   return next;
 }
 
+// An older flat format some tools write next to the file: [{id, quote, prefix, suffix, author, body, created, status, replies}].
+function fromFlat(items) {
+  return items.filter((x) => x && typeof x === 'object').map((x) => {
+    const msg = (m, i) => ({ id: `${x.id || 'x'}-${i}`, role: m.author === 'claude' ? 'claude' : 'user', text: String(m.body ?? ''), ts: m.created ? new Date(m.created).toISOString() : now() });
+    const messages = [x, ...(Array.isArray(x.replies) ? x.replies : [])].map(msg);
+    return {
+      id: String(x.id || crypto.randomBytes(6).toString('hex')),
+      anchor: { quote: String(x.quote || ''), prefix: String(x.prefix || ''), suffix: String(x.suffix || '') },
+      status: messages.at(-1)?.role === 'claude' ? 'answered' : 'pending',
+      resolved: x.status === 'resolved',
+      createdAt: messages[0].ts,
+      messages,
+    };
+  });
+}
+// Keep a copy of a comment file we could not read (or are about to rewrite in a new format), once.
+async function keepCopy(p, why) {
+  const copy = `${p}.${why}-${new Date().toISOString().slice(0, 10)}`;
+  if (!fs.existsSync(copy)) await fsp.copyFile(p, copy).catch(() => {});
+  return path.basename(copy);
+}
 async function readComments(rel) {
   const kind = kindCache.get(rel) || await kindOf(rel);
-  try { return JSON.parse(await fsp.readFile(await sidecar(rel), 'utf8')); }
-  catch { return kind === 'slides' ? { version: 1, kind: 'slides', file: path.basename(rel), threads: [] } : { version: 1, file: rel, threads: [] }; }
+  const empty = () => (kind === 'slides' ? { version: 1, kind: 'slides', file: path.basename(rel), threads: [] } : { version: 1, file: rel, threads: [] });
+  const p = await sidecar(rel);
+  let raw;
+  try { raw = await fsp.readFile(p, 'utf8'); }
+  catch {
+    // No Vermilion comments yet: bring in comments an older tool left next to the file.
+    const flat = abs(rel) + DECK_SIDECAR;
+    if (kind !== 'slides' && fs.existsSync(flat)) {
+      try {
+        const items = JSON.parse(fs.readFileSync(flat, 'utf8'));
+        if (Array.isArray(items) && items.length) return { ...empty(), threads: fromFlat(items), notice: `Imported ${items.length} comment${items.length > 1 ? 's' : ''} from ${path.basename(flat)} (that file is left as it was).` };
+      } catch {}
+    }
+    return empty();
+  }
+  let data;
+  try { data = JSON.parse(raw); }
+  catch { return { ...empty(), notice: `The comment file could not be read; a copy was kept as ${await keepCopy(p, 'unreadable')}.` }; }
+  if (Array.isArray(data)) return { ...empty(), threads: fromFlat(data), notice: `Comments in an older format were converted; the original was kept as ${await keepCopy(p, 'old-format')}.` };
+  if (!data || !Array.isArray(data.threads)) return { ...empty(), notice: `The comment file was not in a format Vermilion knows; a copy was kept as ${await keepCopy(p, 'unreadable')}.` };
+  return data;
 }
 async function writeComments(rel, data) {
   const p = await sidecar(rel);
   await fsp.mkdir(path.dirname(p), { recursive: true });
-  const text = JSON.stringify(data, null, 2);
+  const { notice, ...stored } = data; // notices are for the panel, not the file
+  const text = JSON.stringify(stored, null, 2);
   ownWrites.set(p, text);
   await fsp.writeFile(p + '.tmp', text);
   await fsp.rename(p + '.tmp', p);
