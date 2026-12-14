@@ -4,7 +4,7 @@
 import { parseDeck, slideAtLine, slideTitle } from './deck.mjs';
 import { slideHtml } from './layout.js';
 import { renderComment } from './markdown.js';
-import { anchorFromRange, locate, highlight, fullText } from './anchor.js';
+import { autoReattach, anchorFromRange, locate, highlight, fullText } from './anchor.js';
 import { placeFloat, ICON, api, $, $$, h, S, flash, composer, dark, onTheme } from './ui.js';
 import { threadCard, threadStatus, renderPanelChrome, keepTyping, panelThreads, markSeen } from './threads.js';
 import { EditorView, basicSetup } from 'codemirror';
@@ -230,8 +230,18 @@ function computeLocations() {
       found = order.find((i) => locateOn(i, a, true)) ?? null;
     }
     if (found == null && n) {
+      // The text is gone from its slide: re-attach on the same slide by itself. The most similar
+      // sentence there, else the comment becomes a whole-slide comment. Either way it stays on its slide.
       found = Math.min(a.slide ?? 0, n - 1);
-      S.orphans.add(t.id);
+      if (a.type === 'text' && K.texts[found]) {
+        const full = a.inNotes ? K.texts[found].notes : K.texts[found].slide;
+        const loc = autoReattach(full, a, Math.floor(full.length / 2), { fallbackToSpot: false });
+        const was = { originalQuote: a.originalQuote ?? a.quote, followed: 'auto' };
+        t.anchor = loc
+          ? { ...a, slide: found, quote: full.slice(loc[0], loc[1]), prefix: full.slice(Math.max(0, loc[0] - 40), loc[0]), suffix: full.slice(loc[1], loc[1] + 40), ...was }
+          : { type: 'slide', slide: found, title: slideTitle(K.parsed.slides[found]), ...was };
+        heal.push({ id: t.id, anchor: t.anchor });
+      } else S.orphans.add(t.id);
     } else if (found != null && found !== a.slide) {
       heal.push({ id: t.id, anchor: { ...a, slide: found } }); // remember where the slide went
     }
@@ -377,9 +387,13 @@ async function startDraft(kind) {
 function anchorView(a) {
   if (!a) return null;
   if (a.type === 'image') return h('div', { class: 'quote img-quote', title: a.src }, '🖼 ', a.alt || a.src.split('/').pop());
-  if (a.type === 'slide') return h('div', { class: 'quote slide-quote' }, 'Whole slide', a.title ? ` · ${a.title}` : '');
+  if (a.type === 'slide') return h('div', { class: 'anchor-view' }, h('div', { class: 'quote slide-quote' }, 'Whole slide', a.title ? ` · ${a.title}` : ''),
+    a.originalQuote ? h('div', { class: 'quote-was', title: a.originalQuote }, `The original text is gone; now on the whole slide. Was: ${a.originalQuote.slice(0, 120)}`) : null);
   const q = a.quote || '';
-  return h('blockquote', { class: `quote${a.inNotes ? ' in-notes' : ''}`, title: q }, a.inNotes ? h('span', { class: 'tag' }, 'Notes') : null, q.length > 160 ? q.slice(0, 160) + '…' : q);
+  const quote = h('blockquote', { class: `quote${a.inNotes ? ' in-notes' : ''}`, title: q }, a.inNotes ? h('span', { class: 'tag' }, 'Notes') : null, q.length > 160 ? q.slice(0, 160) + '…' : q);
+  if (!a.originalQuote || a.originalQuote === q) return quote;
+  return h('div', { class: 'anchor-view' }, quote, h('div', { class: 'quote-was', title: a.originalQuote },
+    `${a.followed === 'auto' ? 'The original text is gone; re-attached here automatically.' : 'Text changed since the comment.'} Was: ${a.originalQuote.slice(0, 120)}`));
 }
 
 const card = (t) => threadCard(t, { orphan: K.located.get(t.id) == null || S.orphans.has(t.id), anchorView, onClick: (x) => jumpToThread(x.id), ask: shell.ask, collapsed: t.id !== S.activeThread });

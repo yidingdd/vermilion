@@ -38,10 +38,11 @@ module.exports = [
       fuzzy: ${markText(0)}, followedEdit: ${markText(1)}, shortQuote: ${markText(2)} || 'LOST', deleted: ${markText(3)} || 'LOST',
       orphans: [...(__ver.S.orphans || [])].length };` },
   { name: 'anchors-refreshed', js: `const d = ${sidecar}; return d.threads.slice(0, 2).map(t => [t.anchor.quote, t.anchor.originalQuote, t.anchor.followed]);` },
-  { name: 'orphan-card', js: `const c = document.querySelector('#threads .thread[data-id="' + ${T(3)}.id + '"]'); return [c.classList.contains('orphan'), c.querySelector('.reattach-note')?.textContent.slice(0, 50), [...document.querySelectorAll('#filter button')].map(b => b.textContent)];` },
+  { name: 'auto-card', js: `const id = ${T(3)}.id; document.querySelector('#threads .thread[data-id="' + id + '"]').click(); ${wait(400)}
+    const c = document.querySelector('#threads .thread[data-id="' + id + '"]'); return [c.classList.contains('orphan'), c.querySelector('.quote-was')?.textContent.slice(0, 60), ${T(3)}.anchor.followed, [...document.querySelectorAll('#filter button')].map(b => b.textContent)];` },
   { name: 'reattach', js: `
     const c = document.querySelector('#threads .thread[data-id="' + ${T(3)}.id + '"]');
-    [...c.querySelectorAll('.reattach-note button')].find(b => /Re-attach/.test(b.textContent)).click(); ${wait(300)}
+    c.querySelector('button[title="Point this comment at different text"]').click(); ${wait(300)}
     ${sel('Short phrase')} __ver.doc.startDraft(); ${wait(1200)}
     const t = ${T(3)}; return [t.anchor.quote, t.anchor.originalQuote, t.anchor.followed, ${markText(3)}, __ver.S.reattach || null];` },
   { name: 'edit-pending', js: `

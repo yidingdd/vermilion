@@ -2,7 +2,7 @@
 // edit mode, ⌘F find, and (in Learn vaults) Answer: slots graded inline, the
 // document review and the review-session picker.
 import { renderDoc, renderComment } from './markdown.js';
-import { rangeAt, anchorFromRange, locate, highlight, fullText } from './anchor.js';
+import { autoReattach, textNodes, rangeAt, anchorFromRange, locate, highlight, fullText } from './anchor.js';
 import { findSlots, writeSlot, removeGrade, slotKey, isGradeRequest, gradeFirst, GRADE_AGAIN } from './answers.mjs';
 import { placeFloat, api, $, h, S, flash, modal, closeModal, fmtTime, composer, dark, onTheme } from './ui.js';
 import { threadCard, threadStatus, pendingThreads, renderPanelChrome, keepTyping, panelThreads, isUnread, markSeen } from './threads.js';
@@ -346,7 +346,7 @@ function paintMarks() {
   const refresh = [];
   S.orphans = new Set();
   for (const t of visible) {
-    const loc = t.anchor ? (locate(text, t.anchor) || followEdits(t, text)) : null;
+    const loc = t.anchor ? (locate(text, t.anchor) || followEdits(t, text) || autoReattach(text, t.anchor, offsetOfLine(t.anchor.lines?.[0]))) : null;
     if (!loc) { D.located.set(t.id, null); S.orphans.add(t.id); continue; }
     const fresh = freshAnchor(t.anchor, text, loc);
     if (fresh) refresh.push({ id: t.id, anchor: fresh });
@@ -364,6 +364,17 @@ function paintMarks() {
   }
   if (refresh.length) api.comments.updateAnchors(S.rel, refresh);
   paintChanged(text);
+}
+
+// Text offset where the source line `line` now renders (the block starting at or before it), or null.
+function offsetOfLine(line) {
+  if (line == null) return null;
+  let el = null;
+  for (const b of els.doc.querySelectorAll('[data-line]')) { if (Number(b.dataset.line) <= line) el = b; else break; }
+  if (!el) return null;
+  let pos = 0;
+  for (const n of textNodes(els.doc)) { if (el.contains(n)) return pos; pos += n.data.length; }
+  return null;
 }
 
 // Passages Claude rewrote that you have not looked at yet (the card still has its unread dot):
@@ -424,7 +435,7 @@ function freshAnchor(old, text, loc) {
   const fresh = { ...old, quote, prefix, suffix };
   if (quote !== old.quote) {
     if (fresh.originalQuote == null) fresh.originalQuote = old.quote;
-    fresh.followed = loc.how === 'edit' ? 'edit' : 'fuzzy';
+    fresh.followed = loc.how === 'edit' ? 'edit' : loc.how === 'auto' ? 'auto' : 'fuzzy';
   }
   return fresh;
 }
@@ -543,7 +554,7 @@ const anchorView = (a) => {
   const q = a?.quote || '';
   if (!q) return null;
   const was = a.originalQuote && a.originalQuote !== q
-    ? h('div', { class: 'quote-was', title: a.originalQuote }, (a.followed === 'manual' ? 'Moved from: ' : 'Text changed since the comment. Was: ') + clip(a.originalQuote, 120))
+    ? h('div', { class: 'quote-was', title: a.originalQuote }, (a.followed === 'manual' ? 'Moved from: ' : a.followed === 'auto' ? 'The original text is gone; re-attached here automatically. Was: ' : 'Text changed since the comment. Was: ') + clip(a.originalQuote, 120))
     : null;
   return h('div', { class: 'anchor-view' }, h('blockquote', { class: 'quote', title: q }, clip(q)), was);
 };

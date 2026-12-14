@@ -211,3 +211,44 @@ export function rangeAt(root, start, end) {
   }
   return null;
 }
+
+// Last resort when the quoted text is gone: attach to what is there now, so the person need not.
+// 1. Find where the passage was: the surviving words just before or after it (unique in the text),
+//    else `near` (a text offset the caller knows, e.g. the block at the comment's old line).
+// 2. If the surrounding words mark the spot, the sentence now sitting there, unless another sentence
+//    nearby is clearly the same text. Without them, the sentence most like the old quote (>= 0.3),
+//    else (if allowed) the sentence at `near`.
+// Returns [start, end] with .how = 'auto', or null when there is no spot to go by.
+export function autoReattach(full, a, near = null, { fallbackToSpot = true } = {}) {
+  if (!full || !a?.quote) return null;
+  const uniqueAt = (s) => { if (s.length < 6) return -1; const i = full.indexOf(s); return i !== -1 && full.indexOf(s, i + 1) === -1 ? i : -1; };
+  const pre = (a.prefix || '').slice(-24).trim(), suf = (a.suffix || '').slice(0, 24).trim();
+  const p = pre ? uniqueAt(pre) : -1, q = suf ? uniqueAt(suf) : -1;
+  const at = p !== -1 ? p + pre.length : q !== -1 ? q : near;
+  if (at == null) return null;
+  const lo = Math.max(0, at - 600), hi = Math.min(full.length, at + 600);
+  const sentences = [];
+  const re = /[^.!?。！？\n]+[.!?。！？]*/g;
+  for (let m; (m = re.exec(full.slice(lo, hi))); ) {
+    const raw = m[0], lead = raw.length - raw.trimStart().length, body = raw.trim();
+    if (body.length >= 3) sentences.push([lo + m.index + lead, lo + m.index + lead + body.length]);
+  }
+  if (!sentences.length) return null;
+  let best = null, bestScore = 0;
+  for (const [s0, e0] of sentences) {
+    const sc = similarity(full.slice(s0, e0), a.quote);
+    if (sc > bestScore) { bestScore = sc; best = [s0, e0]; }
+  }
+  // When the surrounding words still mark the old spot, what sits there now wins unless another
+  // sentence is clearly the same text (>= 0.6); character similarity alone is too loose for that.
+  const spot = sentences.find(([s0, e0]) => e0 > at) || sentences.at(-1);
+  const knownSpot = p !== -1 || q !== -1;
+  if (knownSpot && bestScore < 0.6) best = spot;
+  else if (!best || bestScore < 0.3) {
+    if (!fallbackToSpot) return null;
+    best = spot;
+  }
+  const r = [best[0], Math.min(best[1], best[0] + 240)];
+  r.how = 'auto';
+  return r;
+}

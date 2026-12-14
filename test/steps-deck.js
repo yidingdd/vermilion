@@ -22,7 +22,7 @@ module.exports = [
   { name: 'relocate', js: `${D}.setEditor(false); const src = ${K}.source.replace('# What this app does', '# Inserted\\n\\nnew slide\\n\\n---\\n\\n# What this app does'); await window.api.write(__ver.S.rel, src); return 1;`, wait: 1500 },
   { name: 'relocated', js: `return [${K}.parsed.slides.length, ${C}.threads.map(t=>${K}.located.get(t.id)), JSON.parse(await window.api.read('demo.md.comments.json')).threads.map(t=>t.anchor.slide)];` },
   { name: 'text-gone', js: `const src = ${K}.source.replace('Claude replies in the side panel, and writes **edits** into the file when you ask for a change (Undo takes one back)', 'Answers show up on the right'); await window.api.write(__ver.S.rel, src); return 1;`, wait: 1500 },
-  { name: 'stays-on-slide', js: `const t = ${C}.threads[0]; return [${K}.located.get(t.id), __ver.S.orphans.has(t.id), ${C}.threads.slice(1).map(x=>__ver.S.orphans.has(x.id))];` },
+  { name: 'stays-on-slide', js: `const t = ${C}.threads[0]; return [${K}.located.get(t.id), t.anchor.type, t.anchor.quote, t.anchor.followed, __ver.S.orphans.has(t.id), ${C}.threads.slice(1).map(x=>__ver.S.orphans.has(x.id))];` },
   { name: 'files-tab', js: `document.querySelector('#sidebar-tabs [data-tab=files]').click(); return [getComputedStyle(document.querySelector('#tree')).display, document.querySelectorAll('.tree-item.file').length];` },
   { name: 'slides-tab', js: `document.querySelector('#sidebar-tabs [data-tab=slides]').click(); return getComputedStyle(document.querySelector('#thumbs')).display;` },
   { name: 'present', js: `${D}.go(6); ${D}.startPresent(); return ${K}.present.steps.length;`, wait: 1200 },

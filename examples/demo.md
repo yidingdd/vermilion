@@ -16,7 +16,7 @@ Opening slide. The headmatter above configures the deck and is also this slide's
 # What this app does
 
 - Slidev-style Markdown: `---` separates slides
-- Select text or click an image → **💬 Comment**
+- Select text or click an image → **Comment**
 - Claude replies in the side panel, and writes **edits** into the file when you ask for a change (Undo takes one back)
 - `⌘↵` presents, `⌘E` edits the Markdown, `⌘⇧E` exports a PDF
 
