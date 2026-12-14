@@ -1,31 +1,54 @@
 # Vermilion · 朱批
 
-*A conversation in the margins.* A small, experimental Markdown reader: ask questions in the margins of documents and slides, and your own Claude Code answers beside the text.
+*A conversation in the margins.*
 
-Page: https://yidingdd.github.io/vermilion/
+A small, experimental Markdown reader. Open a document or a slide deck, select a passage, ask a question, and your own Claude Code answers beside the text.
 
-![Vermilion](docs/img/document.png)
+![A document with comment cards in the margin](docs/img/document.png)
 
-**Why.** At work we have Claude Code but not the Claude app, so no Artifacts: Claude's longer write-ups land as Markdown files, and asking about a passage meant copying it into the terminal and losing my place. Vermilion renders the file and keeps the questions next to the text. Named after 朱批 (*zhūpī*), notes written on documents in red ink.
+## Why I made this
 
-**Status.** An independent side project shared as is, not an official tool of any institution. Apple silicon Macs, unsigned app. Try it on notes you have a copy of first, since it can edit files when you ask.
+In our work environment we have Claude Code, but not the Claude app, so no Artifacts. When Claude writes me a longer explanation or a set of slides, it ends up as a Markdown file, and reading it means raw text in an editor. Every time I had a question, I copied the passage into the terminal, read the answer there, and then had to find my place again.
 
-**Data.** No server or account of its own: it runs the `claude` CLI on your Mac, under your existing Claude Code login and settings. The document and the comments being answered are sent to Claude, and Claude may read other files in the open folder. Use it only with material your institution's data and AI policies allow.
+I wanted something closer to reading with a pencil in hand: a properly rendered page, with the question asked where it comes up and the answer right beside it. So I made this for myself. Sharing it in case it's useful to you too.
 
-A desktop reader for Markdown **documents** and **slide decks**. You select text and leave a comment in the margin, and Claude answers. Questions get answers. When you ask for a change ("rewrite this", "fix this"), Claude writes the edit into the file right away; the card shows it as a diff, and **Undo** takes it back (**Apply again** redoes it).
+The name comes from 朱批 (*zhūpī*), the old Chinese practice of writing notes on documents in red ink: the text in black, and a conversation alongside it in red.
 
-Vermilion replaces two earlier apps, `slide_reader` and `md_doc_reader`. It reads their comment files as they are.
+## What it does
+
+- **Comments in the margin.** Select a passage, ask a question, and the answer shows up next to it.
+- **Edits when you ask for them.** Say "make this shorter" and Claude rewrites that bit in the file. The card shows what changed, and **Undo** puts it back. Plain questions just get answers.
+- **Comments stay with the text.** They follow the words, not line numbers, so they survive edits; if a passage disappears, the comment moves to what is there now.
+- **Slides too.** Slidev-style Markdown decks with math and step-by-step reveals; comment on text, images or a whole slide, present, export PDF.
+- **Now or later.** Get each answer right away, or collect a few questions and answer them together. New replies get a dot.
+- **Just files.** Open any folder of Markdown. Comments are saved next to your files as plain JSON.
+
+![A slide deck with comments](docs/img/slides.png)
+
+## Claude Code and your data
+
+Vermilion has no server and no account. It runs the `claude` command on your Mac, so answers come from your existing Claude Code setup (whatever login and settings you already use).
+
+- When you ask a question, the document and the comments being answered are sent to Claude.
+- Claude can also read other files in the folder you have open in Vermilion, if it decides that helps. It cannot change files itself; Vermilion applies its edits so you can undo them.
+- Comments are stored locally, next to your Markdown.
+
+Please only use it with material you are allowed to use with Claude under your institution's data and AI policies. This is an independent side project, not an official tool of any institution.
+
+> **Early and experimental.** Apple silicon Macs only, and the app is not signed. Follow your institution's rules for installing software, and try it first on notes you have a copy of, since it can edit files when you ask.
 
 ## Requirements
 
-- Node 18+ and npm
-- The [Claude Code](https://claude.com/claude-code) CLI (`claude`) on your `PATH`, logged in. Every answer is a `claude -p` call with read-only tools.
+- Node 20+ and npm
+- [Claude Code](https://claude.com/claude-code) installed and signed in (run `claude` once in a terminal). Every answer is a `claude -p` call with read-only tools.
 
 ## Install
 
 Build the macOS app and copy it to Applications:
 
 ```bash
+git clone https://github.com/yidingdd/vermilion.git
+cd vermilion
 npm install
 npm run pack
 ```
@@ -34,7 +57,7 @@ npm run pack
 ditto dist/Vermilion-darwin-arm64/Vermilion.app /Applications/Vermilion.app
 ```
 
-Then open **Vermilion** from Launchpad or Spotlight. Markdown files also show it under Finder's **Open With**. The app is unsigned: if macOS refuses to open a copy you received from someone else, right-click it and choose **Open** once.
+Then open **Vermilion** from Launchpad or Spotlight. Markdown files also show it under Finder's **Open With**. The app is unsigned: the first time, right-click it and choose **Open**.
 
 To run from source without packaging, use `npm start`.
 
@@ -67,7 +90,7 @@ Decks support a subset of [Slidev](https://sli.dev) syntax: `---` slide breaks, 
 ## Commenting
 
 1. Select text (in a deck you can also click an image, or comment on a whole slide with ⌘⇧K).
-2. Press ⌘⇧M or click **Comment** (it appears just above the selection), then type your question.
+2. Press ⌘⇧M or click **Comment** (it appears in the margin beside the selection), then type your question.
 3. Claude answers in the side panel. You can reply in the same thread, mark it resolved (✓), or delete it.
 
 **Reply: Instant / Later** sets when Claude answers. *Instant* answers each comment as you post it. *Later* leaves comments **Pending** until you click **Answer all pending** (⌘⇧↵), which answers all of them in one call.
@@ -79,13 +102,13 @@ Decks support a subset of [Slidev](https://sli.dev) syntax: `---` slide breaks, 
 - As in Google Docs, a card shows a status label only while it needs attention (pending, answering, error). Once Claude has answered, the ✓ in the card header turns vermilion: click it to resolve. Resolved cards have **Reopen**.
 - The top of the panel holds the Claude controls: **Reply: Instant / Later**, **Answer all pending** and, for documents, **Review**. **»** hides the panel (the comment icon in the top bar or ⌘⇧C brings it back); Vermilion remembers the choice.
 
-**Slides.** A comment stays on its slide. If its text changes or disappears, it stays there marked **Text changed**; it moves only when the very same text turns up on another slide (the slide was moved).
+**Slides.** A comment stays on its slide. If its text disappears, it re-attaches to the most similar text on that slide, or becomes a whole-slide comment; it moves to another slide only when the very same text turns up there (the slide was moved).
 
 **When the text changes.** A comment is anchored to the quoted text and the words around it, not to a line number, so it follows the text as the file is edited:
 
 - When Claude's edit rewrites the commented text, the comment moves to the new wording.
 - When the text is edited elsewhere (another editor, another Claude session), the comment finds it again by its surroundings and similarity. Its card notes that the text changed and shows the original wording.
-- A comment is never silently moved to the same words in a different place: if the passage is gone, the comment is shown as lost (dashed card, beside where the text used to be, and listed under **To do**). **Re-attach…** points it at text you select; the paperclip on any open card does the same.
+- If the passage is gone, the comment re-attaches itself: to the text now sitting where it was (when the surrounding words still mark the spot), or to the most similar sentence nearby. Its card says so and shows the old text. The paperclip on an open card points it at text you select instead.
 
 **Editing a comment.** Double-click your message (or ✎) to edit it, as long as Claude has not answered it yet. Once answered, ask a follow-up instead.
 
