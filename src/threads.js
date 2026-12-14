@@ -145,7 +145,13 @@ export function threadCard(t, opts) {
 // Panel header + top bar counters. Grade threads (Learn) are not listed in the panel.
 export function renderPanelChrome() {
   const note = $('#panel-notice');
-  if (note) { note.textContent = S.comments.notice || ''; note.hidden = !S.comments.notice; }
+  if (note) {
+    const ov = S.comments.otherView;
+    const other = ov ? h('div', { class: 'other-view' }, `${ov.count} open comment${ov.count > 1 ? 's' : ''} in the ${ov.kind === 'slides' ? 'slide' : 'document'} view. `,
+      h('button', { class: 'small', onclick: () => document.dispatchEvent(new CustomEvent('ver:toggleKind')) }, ov.kind === 'slides' ? 'View as slides' : 'View as document')) : null;
+    note.replaceChildren(...[S.comments.notice ? h('div', {}, S.comments.notice) : null, other].filter(Boolean));
+    note.hidden = !note.childNodes.length;
+  }
   const pend = pendingThreads().length;
   const askAll = $('#ask-all');
   askAll.textContent = pend ? `Answer all pending (${pend})` : 'Answer all pending';

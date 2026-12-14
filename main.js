@@ -227,7 +227,7 @@ async function readComments(rel) {
 async function writeComments(rel, data) {
   const p = await sidecar(rel);
   await fsp.mkdir(path.dirname(p), { recursive: true });
-  const { notice, ...stored } = data; // notices are for the panel, not the file
+  const { notice, otherView, ...stored } = data; // panel-only fields, not stored
   const text = JSON.stringify(stored, null, 2);
   ownWrites.set(p, text);
   await fsp.writeFile(p + '.tmp', text);
@@ -1000,7 +1000,18 @@ handle('fs:contextMenu', (rel) => {
   ]).popup({ window: win });
 });
 
-handle('comments:load', async (rel) => {
+// Documents and decks keep separate comment files: tell the panel how many wait in the other view.
+async function otherViewCount(rel) {
+  const kind = kindCache.get(rel) || await kindOf(rel);
+  const other = kind === 'slides' ? 'doc' : 'slides';
+  try {
+    const d = JSON.parse(await fsp.readFile(sidecarFor(rel, other), 'utf8'));
+    const n = Array.isArray(d?.threads) ? d.threads.filter((t) => !t.resolved).length : 0;
+    return n ? { kind: other, count: n } : null;
+  } catch { return null; }
+}
+handle('comments:load', async (rel) => ({ ...(await loadComments(rel)), otherView: await otherViewCount(rel) }));
+async function loadComments(rel) {
   // Threads left "running" by a quit or crash have no process behind them any more.
   const data = await readComments(rel);
   const liveIds = [...running.keys()].filter((k) => k.startsWith(rel + '#')).flatMap((k) => k.split('#')[1].split(','));
@@ -1011,7 +1022,7 @@ handle('comments:load', async (rel) => {
     if (staleReview) { delete d.reviewStatus; d.reviewError = 'The previous review was interrupted'; }
     for (const t of d.threads) if (t.status === 'running' && !liveIds.includes(t.id)) { t.status = 'error'; t.error = 'The previous answer was interrupted'; }
   });
-});
+}
 handle('comments:add', (rel, anchor, text, meta = {}) => mutate(rel, (d) => {
   const extra = meta.kind === 'grade' ? { kind: 'grade', slot: String(meta.slot || ''), question: String(meta.question || '') } : {};
   d.threads.push({
