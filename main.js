@@ -938,6 +938,7 @@ function setSkin(skin) {
   send('app:skin', skin);
   buildMenu();
 }
+handle('claude:status', () => { if (!claudeBin) claudeBin = findClaude(); return !!claudeBin; });
 handle('app:info', () => ({ vault, learn: isLearn(), examples: EXAMPLES, skin: currentSkin() }));
 handle('app:startFile', () => { const r = pendingOpen; pendingOpen = null; return r; });
 handle('vault:choose', async () => {

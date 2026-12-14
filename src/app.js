@@ -96,7 +96,9 @@ async function openFile(rel, { line, align, slide } = {}) {
   trackRecent(rel);
   document.body.classList.toggle('view-doc', kind === 'doc');
   document.body.classList.toggle('view-deck', kind === 'slides');
-  els.crumb.textContent = rel.replace(/\.md$/i, '').split('/').join(' / ');
+  // The tab already names the file; the top bar says where it lives.
+  els.crumb.textContent = [S.vault ? S.vault.split('/').pop() : '', ...rel.split('/').slice(0, -1)].filter(Boolean).join(' / ');
+  els.crumb.title = S.vault ? `${S.vault}/${rel}` : rel;
   els.kindBtn.textContent = kind === 'slides' ? 'View as document' : 'View as slides';
   document.title = rel.split('/').pop();
   revealInTree(rel);
@@ -203,6 +205,7 @@ function renderTabs() {
     onauxclick: (e) => { if (e.button === 1) { e.preventDefault(); closeTab(p); } },
   },
   h('span', { class: 'tab-name' }, tabLabel(p)),
+  S.vault && !p.startsWith(S.vault + '/') ? h('span', { class: 'tab-folder' }, p.split('/').at(-2)) : null,
   h('button', { class: 'tab-close', title: 'Close tab ⌘W', onclick: (e) => { e.stopPropagation(); closeTab(p); } }, '×'))));
   bar.querySelector('.tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
@@ -210,7 +213,9 @@ function renderTabs() {
 // ---------------------------------------------------------------- vault
 
 async function initVault(info) {
+  const switched = S.vault && info.vault && S.vault !== info.vault;
   S.vault = info.vault;
+  if (switched) { const w = $('#sidebar-workspace'); w.classList.remove('pulse'); void w.offsetWidth; w.classList.add('pulse'); }
   S.learn = !!info.learn;
   document.body.classList.toggle('learn', S.learn);
   els.vaultName.textContent = S.vault ? S.vault.split('/').pop() : 'No folder open';
@@ -310,9 +315,15 @@ function searchModal() {
         const res = q.trim().length >= 2 ? await api.search(q) : [];
         if (my !== seq) return;
         const ql = q.trim().toLowerCase();
-        const mark = (s) => {
+        // Snippets read as text: Markdown marks dropped, cut at word boundaries, … where cut.
+        const plain = (x) => x.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]+/g, '').replace(/^\s*(#+|[-*+>]|\d+\.)\s+/, '').replace(/\s+/g, ' ').trim();
+        const mark = (raw) => {
+          const s = plain(raw);
           const i = s.toLowerCase().indexOf(ql);
-          return i < 0 ? esc(s) : esc(s.slice(Math.max(0, i - 60), i)) + '<b>' + esc(s.slice(i, i + ql.length)) + '</b>' + esc(s.slice(i + ql.length, i + ql.length + 120));
+          if (i < 0) return esc(s.length > 180 ? s.slice(0, 180).replace(/\s\S*$/, '') + '…' : s);
+          let a = Math.max(0, i - 60); if (a > 0) { const sp = s.indexOf(' ', a); a = sp >= 0 && sp < i ? sp + 1 : a; }
+          let b = Math.min(s.length, i + ql.length + 120); if (b < s.length) { const sp = s.lastIndexOf(' ', b); b = sp > i + ql.length ? sp : b; }
+          return (a > 0 ? '…' : '') + esc(s.slice(a, i)) + '<b>' + esc(s.slice(i, i + ql.length)) + '</b>' + esc(s.slice(i + ql.length, b)) + (b < s.length ? '…' : '');
         };
         const rows = [];
         for (const r of res) {
@@ -489,5 +500,6 @@ api.onSkin(applySkin);
 // Test/debug hooks (used by test/smoke.js).
 // Main process asks here before writing Claude's edits, so an open editor is never overwritten.
 document.addEventListener('ver:toggleKind', () => toggleKind());
+api.claudeStatus?.().then((ok) => { S.noClaude = !ok; view()?.renderThreads(); });
 window.__editInEditor = async (rel, pairs) => (await docView.editInEditor(rel, pairs)) ?? (await deckView.editInEditor(rel, pairs)) ?? null;
 window.__ver = { S, openFile, toggleKind, quickSwitch, searchModal, recentModal, ask, doc: docView, deck: deckView, setSkin: applySkin, tabs: { list: () => [...tabs], active: () => activeTab, activate: activateTab, close: closeTab, cycle: cycleTab } };

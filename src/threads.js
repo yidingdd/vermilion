@@ -173,7 +173,8 @@ export function renderPanelChrome() {
     const ov = S.comments.otherView;
     const other = ov ? h('div', { class: 'other-view' }, `${ov.count} open comment${ov.count > 1 ? 's' : ''} in the ${ov.kind === 'slides' ? 'slide' : 'document'} view. `,
       h('button', { class: 'small', onclick: () => document.dispatchEvent(new CustomEvent('ver:toggleKind')) }, ov.kind === 'slides' ? 'View as slides' : 'View as document')) : null;
-    note.replaceChildren(...[S.comments.notice ? h('div', {}, S.comments.notice) : null, other].filter(Boolean));
+    const noClaude = S.noClaude ? h('div', { class: 'no-claude' }, 'Claude Code was not found, so comments cannot be answered yet. Install it (claude.com/claude-code), run ', h('code', {}, 'claude'), ' once in a terminal to sign in, then restart Vermilion.') : null;
+    note.replaceChildren(...[noClaude, S.comments.notice ? h('div', {}, S.comments.notice) : null, other].filter(Boolean));
     note.hidden = !note.childNodes.length;
   }
   const pend = pendingThreads().length;

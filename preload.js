@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('api', {
   tree: invoke('fs:tree'),
   read: invoke('fs:read'),
   write: invoke('fs:write'),
+  claudeStatus: invoke('claude:status'),
   search: invoke('fs:search'),
   absPath: invoke('fs:abs'),
   contextMenu: invoke('fs:contextMenu'),

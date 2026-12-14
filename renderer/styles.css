@@ -891,3 +891,11 @@ body.skin-vermilion:not(.theme-dark) .thread-head .icon.resolve.ready { color: v
 .thread.unread:hover .unread-dot { opacity: 0; }
 .thread.unread .msg.claude:last-of-type .who::after { content: " · new"; font-weight: 400; color: var(--tk-primary, #A62B21); }
 ::highlight(claude-changed) { background-color: rgba(74, 95, 120, 0.13); text-decoration: underline 1.5px rgba(74, 95, 120, 0.55); }
+
+.panel-actions .field-label { font-size: 11.5px; color: var(--text-faint); margin-right: -2px; }
+#crumb { color: var(--text-faint); }
+.tab-folder { font-size: 10.5px; color: var(--text-faint); margin-left: 5px; padding: 0 5px; border: 1px solid var(--background-modifier-border); border-radius: 4px; }
+#sidebar-workspace.pulse { animation: ws-pulse 1.4s ease; }
+@keyframes ws-pulse { 0%, 40% { background: color-mix(in srgb, var(--tk-primary, #A62B21) 14%, transparent); } 100% { background: transparent; } }
+#panel-notice .no-claude { color: var(--tk-error); }
+#panel-notice code { font-size: 11px; }

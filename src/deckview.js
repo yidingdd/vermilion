@@ -105,6 +105,7 @@ async function close() {
   els.floatBtn.hidden = true;
   K.selImg = null;
   $('#deck-css').textContent = '';
+  if (K.hidSidebar) { document.body.classList.remove('hide-sidebar'); K.hidSidebar = false; } // leaving the deck gives the sidebar back
 }
 
 function rerender() {
@@ -543,6 +544,9 @@ function setEditor(open, { quiet = false } = {}) {
   document.body.classList.toggle('editor-open', open);
   els.editBtn.classList.toggle('on', open);
   els.editBtn.textContent = open ? 'Read' : 'Edit'; // same button and words as documents
+  // Four columns leave the slide tiny: the slide list steps aside while the editor is open.
+  if (open && !document.body.classList.contains('hide-sidebar')) { document.body.classList.add('hide-sidebar'); K.hidSidebar = true; }
+  if (!open && K.hidSidebar) { document.body.classList.remove('hide-sidebar'); K.hidSidebar = false; }
   if (open) { setEditorContent(K.source); requestAnimationFrame(() => { editorToSlide(K.cur); fitStage(); }); }
   else { save(); requestAnimationFrame(fitStage); }
 }
