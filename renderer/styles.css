@@ -885,3 +885,9 @@ body.skin-vermilion:not(.theme-dark) .thread-head .icon.resolve.ready { color: v
 #panel-notice { margin: 8px 12px 0; padding: 6px 10px; font-size: 12px; line-height: 1.45; color: var(--text-muted); background: var(--background-modifier-hover); border-radius: 6px; }
 #panel-notice .other-view button { margin-left: 4px; }
 #panel-notice > div + div { margin-top: 4px; }
+
+/* Unread replies and passages Claude changed that you have not opened yet */
+.unread-dot { position: absolute; top: 10px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--tk-primary, #A62B21); pointer-events: none; }
+.thread.unread:hover .unread-dot { opacity: 0; }
+.thread.unread .msg.claude:last-of-type .who::after { content: " · new"; font-weight: 400; color: var(--tk-primary, #A62B21); }
+::highlight(claude-changed) { background-color: rgba(74, 95, 120, 0.13); text-decoration: underline 1.5px rgba(74, 95, 120, 0.55); }

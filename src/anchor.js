@@ -198,3 +198,16 @@ export function highlight(root, start, end, attrs) {
 export function fullText(root) {
   return textNodes(root).map((n) => n.data).join('');
 }
+
+// A DOM Range over [start, end) of fullText(root), for CSS highlights (the DOM is left alone).
+export function rangeAt(root, start, end) {
+  const nodes = textNodes(root);
+  let pos = 0, r = null;
+  for (const n of nodes) {
+    const len = n.data.length;
+    if (!r && start < pos + len) { r = document.createRange(); r.setStart(n, start - pos); }
+    if (r && end <= pos + len) { r.setEnd(n, end - pos); return r; }
+    pos += len;
+  }
+  return null;
+}

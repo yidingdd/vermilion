@@ -7,7 +7,28 @@ export const pendingThreads = () => S.comments.threads.filter((t) => !t.resolved
 
 // "To do": waiting to be asked, failed, or holding a suggested edit nobody has applied or ignored yet.
 const openEdits = (t) => t.messages.reduce((n, m) => n + (m.edits || []).filter((e) => e.status === 'proposed' || e.status === 'failed').length, 0);
-export const needsAction = (t) => !t.resolved && (t.status === 'pending' || t.status === 'error' || openEdits(t) > 0 || !!S.orphans?.has(t.id));
+export const needsAction = (t) => !t.resolved && (t.status === 'pending' || t.status === 'error' || openEdits(t) > 0 || !!S.orphans?.has(t.id) || isUnread(t));
+
+// Unread: Claude answered after you last opened the card. Kept per file in localStorage.
+const seenKey = () => `seen:${S.vault}/${S.rel}`;
+const lastClaudeTs = (t) => [...t.messages].reverse().find((m) => m.role === 'claude')?.ts || null;
+let seen = {};
+export function initSeen() {
+  const raw = localStorage.getItem(seenKey());
+  seen = raw ? JSON.parse(raw) : {};
+  if (!raw) { // first time this file is opened here: nothing counts as new
+    for (const t of S.comments.threads) { const ts = lastClaudeTs(t); if (ts) seen[t.id] = ts; }
+    localStorage.setItem(seenKey(), JSON.stringify(seen));
+  }
+}
+export function markSeen(id) {
+  const t = S.comments.threads.find((x) => x.id === id);
+  const ts = t && lastClaudeTs(t);
+  if (!ts || seen[id] === ts) return;
+  seen[id] = ts;
+  localStorage.setItem(seenKey(), JSON.stringify(seen));
+}
+export const isUnread = (t) => { const ts = lastClaudeTs(t); return !t.resolved && !!ts && (!seen[t.id] || seen[t.id] < ts); };
 
 // Which threads the panel lists: the resolved drawer, or open threads under the current filter.
 export function panelThreads(threads) {
@@ -79,6 +100,8 @@ function costBadge(u) {
 export function threadCard(t, opts) {
   const rel = S.rel;
   const st = threadStatus(t);
+  if (t.id === S.activeThread) markSeen(t.id); // an open card is a read card
+  const unread = isUnread(t);
   // Collapsed: the question and Claude's latest answer, clipped; the rest folds into "N more".
   const collapsed = !!opts.collapsed;
   let shown = t.messages;
@@ -116,9 +139,10 @@ export function threadCard(t, opts) {
   if (st === 'running') actions.push(h('span', { class: 'spinner' }), h('button', { class: 'small', onclick: () => api.cancel(rel) }, 'Cancel'));
 
   return h('div', {
-    class: `thread status-${st}${t.id === S.activeThread ? ' active' : ''}${collapsed ? ' collapsed' : ''}${opts.orphan ? ' orphan' : ''}${S.reattach === t.id ? ' reattaching' : ''}`, 'data-id': t.id,
+    class: `thread status-${st}${t.id === S.activeThread ? ' active' : ''}${collapsed ? ' collapsed' : ''}${opts.orphan ? ' orphan' : ''}${S.reattach === t.id ? ' reattaching' : ''}${unread ? ' unread' : ''}`, 'data-id': t.id,
     onclick: (e) => { if (!e.target.closest('button, textarea, a, .diff')) opts.onClick(t); },
   },
+  unread ? h('span', { class: 'unread-dot', title: 'New reply' }) : null,
   h('div', { class: `thread-head${(st === 'answered' || st === 'resolved') && t.kind !== 'grade' && !opts.orphan ? ' bare' : ''}` },
     st === 'answered' || st === 'resolved' ? null : h('span', { class: `badge ${st}` }, STATUS_LABEL[st]),
     t.kind === 'grade' ? h('span', { class: 'badge grade', title: t.question || '' }, 'Grade · question changed') : null,

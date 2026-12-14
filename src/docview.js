@@ -2,10 +2,10 @@
 // edit mode, ⌘F find, and (in Learn vaults) Answer: slots graded inline, the
 // document review and the review-session picker.
 import { renderDoc, renderComment } from './markdown.js';
-import { anchorFromRange, locate, highlight, fullText } from './anchor.js';
+import { rangeAt, anchorFromRange, locate, highlight, fullText } from './anchor.js';
 import { findSlots, writeSlot, removeGrade, slotKey, isGradeRequest, gradeFirst, GRADE_AGAIN } from './answers.mjs';
 import { api, $, h, S, flash, modal, closeModal, fmtTime, composer, dark, onTheme } from './ui.js';
-import { threadCard, threadStatus, pendingThreads, renderPanelChrome, keepTyping, panelThreads } from './threads.js';
+import { threadCard, threadStatus, pendingThreads, renderPanelChrome, keepTyping, panelThreads, isUnread, markSeen } from './threads.js';
 import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
 import { EditorState, Compartment } from '@codemirror/state';
@@ -363,6 +363,27 @@ function paintMarks() {
     if (loc) highlight(els.doc, loc[0], loc[1], { class: 'cmt status-draft', 'data-thread': 'draft' });
   }
   if (refresh.length) api.comments.updateAnchors(S.rel, refresh);
+  paintChanged(text);
+}
+
+// Passages Claude rewrote that you have not looked at yet (the card still has its unread dot):
+// a faint wash over the new text, drawn with CSS highlights so the DOM is untouched.
+const plainOf = (md) => md.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`~]+/g, '').replace(/^\s*(#+|[-*+]|\d+\.)\s+/gm, '');
+function paintChanged(text) {
+  if (!window.CSS?.highlights) return;
+  const ranges = [];
+  for (const t of S.comments.threads) {
+    if (!isUnread(t)) continue;
+    for (const m of t.messages) for (const e of m.edits || []) {
+      if (e.status !== 'applied') continue;
+      const line = plainOf(e.replace).split('\n').map((x) => x.trim()).sort((a, b) => b.length - a.length)[0];
+      if (!line || line.length < 3) continue;
+      const at = text.indexOf(line);
+      const r = at >= 0 && rangeAt(els.doc, at, at + line.length);
+      if (r) ranges.push(r);
+    }
+  }
+  if (ranges.length) CSS.highlights.set('claude-changed', new Highlight(...ranges)); else CSS.highlights.delete('claude-changed');
 }
 
 // The commented text was rewritten by a suggested edit applied in Vermilion: we know exactly what it became.
@@ -436,7 +457,7 @@ function focusThread(id, { scrollDoc = true } = {}) {
   S.activeThread = id;
   for (const m of els.doc.querySelectorAll('mark.cmt')) m.classList.toggle('active', m.dataset.thread === id);
   document.body.classList.remove('hide-comments'); localStorage.setItem('hideComments', '');
-  if (changed) renderThreads(); // the active card expands; the rest stay compact
+  if (changed) { renderThreads(); paintChanged(fullText(els.doc)); } // the active card expands; the rest stay compact
   if (scrollDoc) { jumpToThread(id); return; }
   if (alignedMode()) {
     // The active card sits beside its passage; bring the passage into view if it is off screen.
@@ -552,6 +573,7 @@ function draftCard() {
 
 function renderThreads() {
   if (!active()) return;
+  if (S.activeThread) markSeen(S.activeThread); // before counting To do
   renderPanelChrome();
   const aligned = alignedMode();
   keepTyping(els.threads, () => {
@@ -873,7 +895,9 @@ async function externalChange(kind) {
   D.source = text;
   if (D.mode === 'edit') setEditorContent(text);
   else { renderDocument(); els.docScroll.scrollTop = scroll; renderThreads(); }
-  if (!S.comments.threads.some((t) => t.kind === 'grade' && t.status === 'running')) flash('Reloaded (changed on disk)');
+  // Claude's own edits announce themselves; don't cover that notice with "Reloaded".
+  const claudeJustEdited = S.comments.threads.some((t) => t.messages.some((m) => (m.edits || []).some((e) => e.appliedAt && Date.now() - Date.parse(e.appliedAt) < 8000)));
+  if (!claudeJustEdited && !S.comments.threads.some((t) => t.kind === 'grade' && t.status === 'running')) flash('Reloaded (changed on disk)');
 }
 
 // ---------------------------------------------------------------- find in document (⌘F, reading mode)

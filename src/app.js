@@ -4,6 +4,7 @@
 import { api, $, $$, h, esc, S, applyTheme, applySkin, flash, modal, closeModal, listNav, isTyping } from './ui.js';
 import { initDocView, docView } from './docview.js';
 import { initDeckView, deckView } from './deckview.js';
+import { initSeen } from './threads.js';
 
 const views = { doc: docView, slides: deckView };
 const view = () => views[S.kind] || null;
@@ -91,6 +92,7 @@ async function openFile(rel, { line, align, slide } = {}) {
   S.kind = kind;
   S.comments = Array.isArray(comments?.threads) ? comments : { ...comments, threads: [] };
   localStorage.setItem('lastFile:' + S.vault, rel);
+  initSeen();
   trackRecent(rel);
   document.body.classList.toggle('view-doc', kind === 'doc');
   document.body.classList.toggle('view-deck', kind === 'slides');
@@ -402,8 +404,15 @@ $('#filter').addEventListener('click', (e) => {
 els.floatBtn.addEventListener('mousedown', (e) => e.preventDefault());
 els.floatBtn.addEventListener('click', () => view()?.startDraft());
 
+// "Claude changed N passages": edits that became applied in this update.
+const appliedKeys = (c) => new Set((c?.threads || []).flatMap((t) => t.messages.flatMap((m) => (m.edits || []).map((e, i) => (e.status === 'applied' ? `${t.id}/${m.id}/${i}` : null)))).filter(Boolean));
 api.onCommentsChanged(({ rel, data }) => {
   if (rel !== S.rel) return;
+  const before = appliedKeys(S.comments);
+  const added = [...appliedKeys(data)].filter((k) => !before.has(k)).length;
+  if (added && data.threads.some((t) => t.messages.at(-1)?.role === 'claude' && Date.now() - Date.parse(t.messages.at(-1).ts) < 15000)) {
+    flash(`Claude changed ${added} passage${added > 1 ? 's' : ''} in the file. Open the card with the dot to see it or Undo.`, 6000);
+  }
   S.comments = { ...(Array.isArray(data?.threads) ? data : { ...data, threads: [] }), otherView: S.comments?.otherView, notice: data?.notice ?? S.comments?.notice };
   view()?.commentsChanged();
 });

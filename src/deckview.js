@@ -6,7 +6,7 @@ import { slideHtml } from './layout.js';
 import { renderComment } from './markdown.js';
 import { anchorFromRange, locate, highlight, fullText } from './anchor.js';
 import { api, $, $$, h, S, flash, composer, dark, onTheme } from './ui.js';
-import { threadCard, threadStatus, renderPanelChrome, keepTyping, panelThreads } from './threads.js';
+import { threadCard, threadStatus, renderPanelChrome, keepTyping, panelThreads, markSeen } from './threads.js';
 import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
 import { EditorState, Compartment } from '@codemirror/state';
@@ -390,6 +390,7 @@ const card = (t) => threadCard(t, { orphan: K.located.get(t.id) == null || S.orp
 
 function renderThreads() {
   if (!active()) return;
+  if (S.activeThread) markSeen(S.activeThread); // before counting To do
   renderPanelChrome();
   for (const b of $$('#scope button')) b.classList.toggle('on', b.dataset.scope === K.scope);
   keepTyping(els.threads, () => {
