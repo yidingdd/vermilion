@@ -6,3 +6,4 @@ renderer/vendor/
 .DS_Store
 *.comments.json
 .comments/
+notes/
