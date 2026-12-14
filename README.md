@@ -1,6 +1,10 @@
-# Vermilion · 朱批
+<p align="center">
+  <img src="docs/img/icon.png" alt="Vermilion icon" width="112">
+</p>
 
-*A conversation in the margins.*
+<h1 align="center">Vermilion</h1>
+
+<p align="center"><em>A conversation in the margins.</em></p>
 
 A small, experimental Markdown reader. Open a document or a slide deck, select a passage, ask a question, and your own Claude Code answers beside the text.
 
