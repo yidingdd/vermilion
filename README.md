@@ -8,11 +8,17 @@ A small, experimental Markdown reader. Open a document or a slide deck, select a
 
 ## Why I made this
 
-In our work environment we have Claude Code, but not the Claude app, so no Artifacts. When Claude writes me a longer explanation or a set of slides, it ends up as a Markdown file, and reading it means raw text in an editor. Every time I had a question, I copied the passage into the terminal, read the answer there, and then had to find my place again.
+We do have the Claude app at work, but Artifacts are turned off for our institutional (DFCI) account, and Claude Code has nothing like them. So when Claude writes me a longer explanation or a set of slides, it ends up as a Markdown file, and reading it means raw text in an editor. Every time I had a question, I copied the passage into the terminal, read the answer there, and then had to find my place again.
 
 I wanted something closer to reading with a pencil in hand: a properly rendered page, with the question asked where it comes up and the answer right beside it. So I made this for myself. Sharing it in case it's useful to you too.
 
-The name comes from 朱批 (*zhūpī*), the old Chinese practice of writing notes on documents in red ink: the text in black, and a conversation alongside it in red.
+### Why “Vermilion”
+
+For centuries, Chinese readers kept a second voice on the page. Scholars read with a brush of vermilion ink beside the black: they circled a phrase, argued with a line, wrote a question between the columns. Later readers copied those red notes along with the book, so a classic often reached the next generation with its margins already full. At court the practice had a name of its own, 朱批 (*zhūpī*), “vermilion annotation”: reports went up in black ink and came back with red notes written in the margins and between the lines, sometimes a single word, sometimes longer than the report itself.
+
+The ink was cinnabar, ground on its own inkstone apart from the black: the colour of the reader answering the text.
+
+Vermilion keeps that arrangement. The text stays in black. Your questions, and the conversation they start, sit beside it in red.
 
 ## What it does
 
@@ -89,18 +95,23 @@ Decks support a subset of [Slidev](https://sli.dev) syntax: `---` slide breaks, 
 
 ## Commenting
 
-1. Select text (in a deck you can also click an image, or comment on a whole slide with ⌘⇧K).
-2. Press ⌘⇧M or click **Comment** (it appears in the margin beside the selection), then type your question.
+1. Select text (in a deck you can also click an image, or use **+ Comment on slide** for the whole slide).
+2. Click **Comment** (it appears in the margin beside the selection), then type your question.
 3. Claude answers in the side panel. You can reply in the same thread, mark it resolved (✓), or delete it.
 
-**Reply: Instant / Later** sets when Claude answers. *Instant* answers each comment as you post it. *Later* leaves comments **Pending** until you click **Answer all pending** (⌘⇧↵), which answers all of them in one call.
+**Reply: Instant / Later** sets when Claude answers, and it changes the cost.
+
+- *Instant* answers each comment as you post it. Each answer is its own `claude -p` call, and each call sends the whole document again, plus a fixed setup cost.
+- *Later* leaves comments **Pending** until you click **Answer all pending**. Then all of them are answered in one call: the document is sent once and the setup cost is paid once.
+
+So ten questions on a long document cost roughly ten calls with *Instant* and about one (a bit larger) with *Later*. As a rough guide, one call on a typical document was about $0.07 at API list prices; what you are actually charged depends on your Claude plan. *Instant* is nicer while you read; *Later* is cheaper when you have several questions.
 
 **The comment panel.** While you read a document, each comment card sits in the margin beside the passage it is about and scrolls with the text, in document order. Cards are compact (the question and the start of Claude's answer); click a card or its highlight to open it, which shows the whole thread, any edits and the reply box. Click plain text to close it again. While editing the source, the panel is a plain list.
 
 - **All / To do**: To do lists comments that need you: waiting to be asked, failed, or holding an edit that could not be applied (the text it was meant to change had moved on).
 - **Resolved (n)** opens resolved comments in their own list; **← Open comments** goes back.
 - As in Google Docs, a card shows a status label only while it needs attention (pending, answering, error). Once Claude has answered, the ✓ in the card header turns vermilion: click it to resolve. Resolved cards have **Reopen**.
-- The top of the panel holds the Claude controls: **Reply: Instant / Later**, **Answer all pending** and, for documents, **Review**. **»** hides the panel (the comment icon in the top bar or ⌘⇧C brings it back); Vermilion remembers the choice.
+- The top of the panel holds the Claude controls: **Reply: Instant / Later**, **Answer all pending** and, for documents, **Review**. **»** hides the panel (the comment icon in the top bar brings it back); Vermilion remembers the choice.
 
 **Slides.** A comment stays on its slide. If its text disappears, it re-attaches to the most similar text on that slide, or becomes a whole-slide comment; it moves to another slide only when the very same text turns up there (the slide was moved).
 
@@ -125,18 +136,6 @@ Where they are stored:
 
 Your Markdown changes only when you ask Claude for a change (and you can Undo it), or when you edit it yourself.
 
-## Learn mode
-
-If the workspace folder contains a `_meta/` directory, Vermilion switches documents to Learn mode, which is built for the *Learn with Agent* tutoring workflow:
-
-- Claude acts as a tutor who explains, rather than an editor who proposes changes.
-- **Answer slots** in the document (an exercise followed by an empty answer area) become text boxes. Your answers are written into the file, and Claude grades them in `[!claude]` callouts.
-- **Review document** asks Claude to review the whole file.
-- **Review with** chooses which Claude Code session answers: a new session, or an earlier session for this topic resumed or forked so that it keeps that context.
-- Recurring wording problems are collected into `_meta/expression_patterns.md`.
-
-Without `_meta/`, none of this appears.
-
 ## Tabs
 
 Every file you open becomes a tab at the top, so you can keep several documents and decks open and switch between them. Tabs can come from different folders: switching to one in another folder switches the workspace and sidebar too. Each tab remembers its place (the line you were reading, or the slide you were on), and the tab list is kept between launches. Middle-click or × closes a tab.
@@ -149,28 +148,6 @@ Every file you open becomes a tab at the top, so you can keep several documents 
 - **Obsidian**: the original look, with status-coloured highlights and a purple accent.
 
 Both follow the system's light/dark setting. The Vermilion theme is designed for light mode; in dark mode it currently uses the Obsidian dark colours. Slides always keep their own theme and `style.css`.
-
-## Keyboard
-
-| Keys | Action |
-|---|---|
-| ⌘O / ⌘⇧O | Open a file / a folder |
-| ⌘P | Quick switcher |
-| ⌘W | Close the tab |
-| ⌃Tab / ⌃⇧Tab (or ⌘⇧] / ⌘⇧[) | Next / previous tab |
-| ⌘1 … ⌘8, ⌘9 | Go to tab 1–8, or the last tab |
-| ⌘⇧F | Search all files |
-| ⌘N | New deck |
-| ⌘S | Save |
-| ⌘E | Edit / Read: edit the Markdown (documents: in place; decks: next to the slide) |
-| ⌘⇧M | Comment on the selection |
-| ⌘⇧K | Comment on the whole slide |
-| ⌘⇧↵ | Answer all pending |
-| ⌘⇧C / ⌘\ | Show or hide the comment panel / the sidebar |
-| ← → | Previous / next slide |
-| ⌘↵ | Present (Esc to leave) |
-| ⌘⇧E | Export the deck as PDF |
-| ⌘F | Find in a document |
 
 ## Development
 
@@ -201,3 +178,17 @@ VER_VAULT=/tmp/ver-plain npx electron test/smoke.js test/steps-plain.js /tmp/ver
 ```
 
 `test/steps-doc.js` needs a Learn workspace: a folder holding `_meta/` and an `llm_inference/` topic.
+
+## Learn mode (testing)
+
+> Still experimental and not polished; expect rough edges.
+
+If the workspace folder contains a `_meta/` directory, Vermilion switches documents to Learn mode, which is built for the *Learn with Agent* tutoring workflow:
+
+- Claude acts as a tutor who explains, rather than an editor who proposes changes.
+- **Answer slots** in the document (an exercise followed by an empty answer area) become text boxes. Your answers are written into the file, and Claude grades them in `[!claude]` callouts.
+- **Review document** asks Claude to review the whole file.
+- **Review with** chooses which Claude Code session answers: a new session, or an earlier session for this topic resumed or forked so that it keeps that context.
+- Recurring wording problems are collected into `_meta/expression_patterns.md`.
+
+Without `_meta/`, none of this appears.
