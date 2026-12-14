@@ -16,7 +16,7 @@ We do have the Claude app at work, but Artifacts are turned off for our institut
 
 I wanted something closer to reading with a pencil in hand: point at a passage, ask the question right there, and get the answer beside it. So I made this for myself. Sharing it in case it's useful to you too.
 
-### Why “Vermilion”
+## Why Vermilion
 
 For centuries, Chinese readers have kept a second voice on the page. Scholars read with a brush of vermilion ink beside the black: circling a phrase, questioning a passage, or leaving a thought between the lines. Some of these annotations were copied and passed down with the text, carrying the voices of earlier readers into the hands of later ones.
 
