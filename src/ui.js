@@ -15,6 +15,36 @@ export const h = (tag, attrs = {}, ...kids) => {
   for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
   return el;
 };
+// Monochrome line icons (currentColor), so card actions don't look like emoji stickers.
+const svg = (d) => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+export const ICON = {
+  check: svg('<path d="M3.5 8.5l3 3 6-7"/>'),
+  trash: svg('<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/>'),
+  clip: svg('<path d="M10.5 5.5l-4.6 4.6a1.4 1.4 0 002 2l5-5a2.8 2.8 0 00-4-4l-5 5a4.2 4.2 0 006 6l4-4"/>'),
+  comment: svg('<path d="M3 3.5h10a1 1 0 011 1v6a1 1 0 01-1 1H7l-3 2.5v-2.5H3a1 1 0 01-1-1v-6a1 1 0 011-1z"/>'),
+  folder: svg('<path d="M2 4.5a1 1 0 011-1h3l1.5 1.5H13a1 1 0 011 1v5.5a1 1 0 01-1 1H3a1 1 0 01-1-1z"/>'),
+};
+
+// The floating button by a selection: an icon and a word, placed just above the selection's end (not over the text below it).
+// With a margin ({ left, right } of the free strip beside the text), it sits there at the selection's line instead.
+export function placeFloat(btn, rect, icon, label, margin = null) {
+  btn.innerHTML = `${ICON[icon]}<span>${label}</span>`;
+  btn.hidden = false;
+  const w = btn.offsetWidth || 110, hgt = btn.offsetHeight || 28;
+  btn.classList.remove('icon-only'); btn.title = '';
+  if (margin) {
+    const room = margin.right - margin.left;
+    if (room < w + 16 && room >= 40) { btn.classList.add('icon-only'); btn.title = label; } // a narrow margin still fits the icon
+    if (room >= (btn.classList.contains('icon-only') ? 40 : w + 16)) {
+      btn.style.top = `${Math.max(50, rect.top + rect.height / 2 - btn.offsetHeight / 2)}px`;
+      btn.style.left = `${margin.left + 8}px`;
+      return;
+    }
+  }
+  const above = rect.top - hgt - 8;
+  btn.style.top = `${above > 50 ? above : Math.min(rect.bottom + 8, window.innerHeight - hgt - 8)}px`;
+  btn.style.left = `${Math.max(8, Math.min(rect.right - w / 2, window.innerWidth - w - 8))}px`;
+}
 export const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // Shared app state. The shell owns vault/file fields; views add their own.

@@ -4,7 +4,7 @@
 import { renderDoc, renderComment } from './markdown.js';
 import { rangeAt, anchorFromRange, locate, highlight, fullText } from './anchor.js';
 import { findSlots, writeSlot, removeGrade, slotKey, isGradeRequest, gradeFirst, GRADE_AGAIN } from './answers.mjs';
-import { api, $, h, S, flash, modal, closeModal, fmtTime, composer, dark, onTheme } from './ui.js';
+import { placeFloat, api, $, h, S, flash, modal, closeModal, fmtTime, composer, dark, onTheme } from './ui.js';
 import { threadCard, threadStatus, pendingThreads, renderPanelChrome, keepTyping, panelThreads, isUnread, markSeen } from './threads.js';
 import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
@@ -434,7 +434,7 @@ function beginReattach(id) {
   S.reattach = id;
   S.activeThread = id;
   renderThreads();
-  flash('Select the new text, then click “📎 Attach here” (Esc cancels)', 5000);
+  flash('Select the new text, then click “Attach here” (Esc cancels)', 5000);
 }
 function cancelReattach() {
   if (!S.reattach) return;
@@ -514,11 +514,9 @@ function onMouseUp(e) {
   setTimeout(() => {
     const r = currentSelectionRange();
     if (!r) { els.floatBtn.hidden = true; return; }
-    const rect = r.getBoundingClientRect();
-    els.floatBtn.textContent = S.reattach ? '📎 Attach here' : '💬 Comment';
-    els.floatBtn.style.top = `${rect.bottom + 6}px`;
-    els.floatBtn.style.left = `${Math.min(rect.right, window.innerWidth - 120)}px`;
-    els.floatBtn.hidden = false;
+    const rects = r.getClientRects(); const rect = rects[rects.length - 1] || r.getBoundingClientRect();
+    const textRight = Math.max(...[...els.doc.children].map((c) => c.getBoundingClientRect().right).filter(Number.isFinite), 0);
+    placeFloat(els.floatBtn, rect, S.reattach ? 'clip' : 'comment', S.reattach ? 'Attach here' : 'Comment', { left: textRight, right: els.docScroll.getBoundingClientRect().right - 14 });
   }, 0);
 }
 

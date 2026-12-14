@@ -57,7 +57,7 @@ Decks support a subset of [Slidev](https://sli.dev) syntax: `---` slide breaks, 
 ## Commenting
 
 1. Select text (in a deck you can also click an image, or comment on a whole slide with ⌘⇧K).
-2. Press ⌘⇧M or click **💬 Comment**, then type your question.
+2. Press ⌘⇧M or click **Comment** (it appears just above the selection), then type your question.
 3. Claude answers in the side panel. You can reply in the same thread, mark it resolved (✓), or delete it.
 
 **Reply: Instant / Later** sets when Claude answers. *Instant* answers each comment as you post it. *Later* leaves comments **Pending** until you click **Answer all pending** (⌘⇧↵), which answers all of them in one call.
@@ -67,7 +67,7 @@ Decks support a subset of [Slidev](https://sli.dev) syntax: `---` slide breaks, 
 - **All / To do**: To do lists comments that need you: waiting to be asked, failed, or holding an edit that could not be applied (the text it was meant to change had moved on).
 - **Resolved (n)** opens resolved comments in their own list; **← Open comments** goes back.
 - As in Google Docs, a card shows a status label only while it needs attention (pending, answering, error). Once Claude has answered, the ✓ in the card header turns vermilion: click it to resolve. Resolved cards have **Reopen**.
-- The top of the panel holds the Claude controls: **Reply: Instant / Later**, **Answer all pending** and, for documents, **Review**. **»** hides the panel (💬 in the top bar or ⌘⇧C brings it back); Vermilion remembers the choice.
+- The top of the panel holds the Claude controls: **Reply: Instant / Later**, **Answer all pending** and, for documents, **Review**. **»** hides the panel (the comment icon in the top bar or ⌘⇧C brings it back); Vermilion remembers the choice.
 
 **Slides.** A comment stays on its slide. If its text changes or disappears, it stays there marked **Text changed**; it moves only when the very same text turns up on another slide (the slide was moved).
 
@@ -75,9 +75,13 @@ Decks support a subset of [Slidev](https://sli.dev) syntax: `---` slide breaks, 
 
 - When Claude's edit rewrites the commented text, the comment moves to the new wording.
 - When the text is edited elsewhere (another editor, another Claude session), the comment finds it again by its surroundings and similarity. Its card notes that the text changed and shows the original wording.
-- A comment is never silently moved to the same words in a different place: if the passage is gone, the comment is shown as lost (dashed card, beside where the text used to be, and listed under **To do**). **Re-attach…** points it at text you select; 📎 on any open card does the same.
+- A comment is never silently moved to the same words in a different place: if the passage is gone, the comment is shown as lost (dashed card, beside where the text used to be, and listed under **To do**). **Re-attach…** points it at text you select; the paperclip on any open card does the same.
 
-**Editing a comment.** ✎ on your message edits it, as long as Claude has not answered it yet. Once answered, ask a follow-up instead.
+**Editing a comment.** Double-click your message (or ✎) to edit it, as long as Claude has not answered it yet. Once answered, ask a follow-up instead.
+
+**New replies.** A card Claude answered since you last opened it has a dot and counts under **To do**. If Claude changed the file, the changed passage has a faint wash until you open the card, and a notice says how many passages changed. When the file is open in the editor, Claude's edits go into the editor, so nothing you are typing is lost.
+
+**Older comment files.** A `<file>.md.comments.json` written by another tool (a flat list) is imported as comments and left as it was. A comment file Vermilion cannot read is copied aside, and the panel says so; the document still opens.
 
 Where they are stored:
 

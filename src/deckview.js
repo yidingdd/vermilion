@@ -5,7 +5,7 @@ import { parseDeck, slideAtLine, slideTitle } from './deck.mjs';
 import { slideHtml } from './layout.js';
 import { renderComment } from './markdown.js';
 import { anchorFromRange, locate, highlight, fullText } from './anchor.js';
-import { api, $, $$, h, S, flash, composer, dark, onTheme } from './ui.js';
+import { placeFloat, ICON, api, $, $$, h, S, flash, composer, dark, onTheme } from './ui.js';
 import { threadCard, threadStatus, renderPanelChrome, keepTyping, panelThreads, markSeen } from './threads.js';
 import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
@@ -302,19 +302,14 @@ function selectionInfo() {
   return null;
 }
 
-function showFloat(rect, label) {
-  els.floatBtn.textContent = label;
-  els.floatBtn.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 40)}px`;
-  els.floatBtn.style.left = `${Math.min(rect.right - 40, window.innerWidth - 150)}px`;
-  els.floatBtn.hidden = false;
-}
+function showFloat(rect, label) { placeFloat(els.floatBtn, rect, 'comment', label); }
 
 function selectImage(img) {
   for (const im of $$('img.selected', els.stageInner)) im.classList.remove('selected');
   K.selImg = img;
   if (!img) { els.floatBtn.hidden = true; return; }
   img.classList.add('selected');
-  showFloat(img.getBoundingClientRect(), '💬 Comment on image');
+  showFloat(img.getBoundingClientRect(), 'Comment on image');
 }
 
 function onMouseUp(e) {
@@ -322,7 +317,7 @@ function onMouseUp(e) {
   if (e.target.closest?.('#comments, #editor-pane, #sidebar, #topbar, .overlay')) return;
   setTimeout(() => {
     const info = selectionInfo();
-    if (info) { selectImage(null); showFloat(info.range.getBoundingClientRect(), '💬 Comment'); return; }
+    if (info) { selectImage(null); const rs = info.range.getClientRects(); showFloat(rs[rs.length - 1] || info.range.getBoundingClientRect(), 'Comment'); return; }
     const img = e.target.closest?.('img');
     if (img && mainSlideRoot()?.contains(img)) {
       const t = img.dataset.thread;
@@ -431,7 +426,7 @@ function renderThreads() {
         groups.get(k).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).forEach((t) => items.push(card(t)));
       }
     }
-    if (!items.length) items.push(h('div', { class: 'empty' }, 'Select text on the slide or click an image → 💬 Comment', h('br'), 'or use “+ Comment on slide”'));
+    if (!items.length) items.push(h('div', { class: 'empty' }, 'Select text on the slide or click an image, then Comment,', h('br'), 'or use “+ Comment on slide”'));
     els.threads.replaceChildren(...items);
   });
 }
@@ -451,7 +446,7 @@ function renderThumbBadges() {
     const c = counts.get(Number(th.dataset.i));
     const b = $('.thumb-badge', th);
     b.hidden = !c;
-    if (c) { b.textContent = `💬 ${c.n}`; b.classList.toggle('pending', !!c.pending); }
+    if (c) { b.innerHTML = `${ICON.comment}<span>${c.n}</span>`; b.classList.toggle('pending', !!c.pending); }
   }
 }
 

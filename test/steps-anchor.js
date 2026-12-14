@@ -52,6 +52,11 @@ module.exports = [
     const ta = card.querySelector('.msg .composer textarea'); const before = ta.value; ta.value = 'Edited question';
     ta.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); ${wait(800)}
     const m = ${T(4)}.messages[0]; return [before, m.text, !!m.editedAt, !!document.querySelector('#threads .thread[data-id="' + id + '"] .edited')];` },
+  { name: 'dblclick-edit', js: `
+    const id = ${T(4)}.id; const card = document.querySelector('#threads .thread[data-id="' + id + '"]');
+    card.querySelector('.msg.user .msg-body').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); ${wait(200)}
+    const ta = card.querySelector('.msg .composer textarea'); const v = ta?.value;
+    ta?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return v;` },
   { name: 'answered-not-editable', js: `
     const t = ${T(1)};
     document.querySelector('#threads .thread[data-id="' + t.id + '"]').click(); ${wait(400)}

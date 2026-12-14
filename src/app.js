@@ -1,7 +1,7 @@
 // Vermilion renderer shell: folder (vault) + file tree, quick switcher, search,
 // recent files, the top bar, and routing each file to the document view or the
 // deck view. The comment panel's chrome is shared; each view fills its threads.
-import { api, $, $$, h, esc, S, applyTheme, applySkin, flash, modal, closeModal, listNav, isTyping } from './ui.js';
+import { ICON, api, $, $$, h, esc, S, applyTheme, applySkin, flash, modal, closeModal, listNav, isTyping } from './ui.js';
 import { initDocView, docView } from './docview.js';
 import { initDeckView, deckView } from './deckview.js';
 import { initSeen } from './threads.js';
@@ -361,7 +361,7 @@ async function recentModal() {
     if (vaults.length) rows.push(h('div', { class: 'group' }, 'Recent folders'));
     for (const v of vaults) {
       rows.push(h('div', { class: 'item' + (v === S.vault ? ' sel' : ''), onclick: async () => { closeModal(); if (v !== S.vault) await switchVault(await api.vaultSet(v)); } },
-        h('span', { class: 'name' }, '📁 ' + v.split('/').pop()), h('span', { class: 'path' }, home(v))));
+        h('span', { class: 'name', html: `${ICON.folder}<span>${esc(v.split('/').pop())}</span>` }), h('span', { class: 'path' }, home(v))));
     }
     if (!rows.length) rows.push(h('div', { class: 'empty' }, 'Nothing opened yet'));
     list.append(...rows);
@@ -397,6 +397,7 @@ els.crumb.addEventListener('contextmenu', (e) => { if (S.rel) { e.preventDefault
 els.kindBtn.addEventListener('click', toggleKind);
 $('#open-switcher').addEventListener('click', quickSwitch);
 $('#open-search').addEventListener('click', searchModal);
+$('#toggle-panel').innerHTML = ICON.comment;
 $('#toggle-panel').addEventListener('click', togglePanel);
 $('#hide-panel').addEventListener('click', togglePanel);
 $('#edit-toggle').addEventListener('click', () => view()?.toggleEdit());

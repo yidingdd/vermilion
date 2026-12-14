@@ -1,6 +1,6 @@
 // Comment thread cards and the comment panel header, shared by both views.
 import { renderComment } from './markdown.js';
-import { api, $, h, S, flash, fmtTime, composer } from './ui.js';
+import { api, $, h, S, flash, fmtTime, composer, ICON } from './ui.js';
 
 export const threadStatus = (t) => (t.resolved ? 'resolved' : t.status);
 export const pendingThreads = () => S.comments.threads.filter((t) => !t.resolved && (t.status === 'pending' || t.status === 'error'));
@@ -37,13 +37,6 @@ export function panelThreads(threads) {
   return S.filter === 'todo' ? open.filter(needsAction) : open;
 }
 
-// Monochrome line icons (currentColor), so card actions don't look like emoji stickers.
-const svg = (d) => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ICON = {
-  check: svg('<path d="M3.5 8.5l3 3 6-7"/>'),
-  trash: svg('<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/>'),
-  clip: svg('<path d="M10.5 5.5l-4.6 4.6a1.4 1.4 0 002 2l5-5a2.8 2.8 0 00-4-4l-5 5a4.2 4.2 0 006 6l4-4"/>'),
-};
 const STATUS_LABEL = { pending: 'Pending', running: 'Claude is answering…', answered: 'Answered', error: 'Error', resolved: 'Resolved' };
 const EDIT_LABEL = { proposed: 'Edit', applied: 'Applied', undone: 'Undone', rejected: 'Ignored', failed: 'Could not apply' };
 const VERDICT = { correct: 'Review ✓', partial: 'Review ~', wrong: 'Review ✗' };
@@ -88,13 +81,6 @@ function editsChip(m) {
   return h('div', { class: `edits-chip${open ? ' open' : ''}` }, label);
 }
 
-function costBadge(u) {
-  if (!u || u.cost == null) return null;
-  // md reader stored the batch total + batch size; slide reader stored a per-thread cost.
-  const per = u.batch ? u.cost / u.batch : u.cost;
-  const title = (u.batch ? `Cache write ${u.cacheWrite ?? '?'} · cache read ${u.cacheRead ?? '?'} · ${u.batch} in this batch ` : '') + '(list price; not what a subscription is actually charged)';
-  return h('span', { class: 'cost', title }, '$' + per.toFixed(2));
-}
 
 // opts: { orphan, anchorView(anchor) -> Node, onClick(thread), ask(ids) }
 export function threadCard(t, opts) {
@@ -127,10 +113,10 @@ export function threadCard(t, opts) {
       h('span', { class: 'who' }, m.role === 'user' ? 'Me' : 'Claude'),
       h('span', { class: 'when' }, fmtTime(m.ts)),
       m.editedAt ? h('span', { class: 'edited', title: 'Edited ' + fmtTime(m.editedAt) }, 'edited') : null,
-      costBadge(m.usage),
       editable(m) ? h('button', { class: 'icon edit-msg', title: 'Edit (until Claude answers)', onclick: (e) => startEdit(m, e) }, '✎') : null,
       h('button', { class: 'icon', title: 'Delete this message', onclick: () => api.comments.removeMessage(rel, t.id, m.id) }, '×')),
-    h('div', { class: 'msg-body markdown-rendered', html: renderComment(m.text) }),
+    h('div', { class: `msg-body markdown-rendered${editable(m) ? ' editable' : ''}`, html: renderComment(m.text), title: editable(m) ? 'Double-click to edit' : null,
+      ondblclick: editable(m) ? (e) => { if (!e.target.closest('a')) { window.getSelection()?.removeAllRanges(); startEdit(m, e); } } : null }),
     m.edits?.length ? (collapsed ? editsChip(m) : editsView(t, m)) : null));
   if (hidden > 0) msgs.splice(1, 0, h('div', { class: 'more-replies' }, `${hidden} more ${hidden === 1 ? 'reply' : 'replies'}`));
 
@@ -155,7 +141,7 @@ export function threadCard(t, opts) {
     h('button', { class: 'icon trash', title: 'Delete whole thread', onclick: () => { if (confirm('Delete this comment thread?')) api.comments.remove(rel, t.id); }, html: ICON.trash })),
   opts.anchorView(t.anchor),
   S.reattach === t.id
-    ? h('div', { class: 'reattach-note' }, 'Select the text this comment should point to, then click “📎 Attach here”. ', h('button', { class: 'small', onclick: () => opts.cancelReattach?.() }, 'Cancel'))
+    ? h('div', { class: 'reattach-note' }, 'Select the text this comment should point to, then click “Attach here”. ', h('button', { class: 'small', onclick: () => opts.cancelReattach?.() }, 'Cancel'))
     : opts.orphan && opts.reattach ? h('div', { class: 'reattach-note' }, 'The text this comment was on has changed or been removed. ', h('button', { class: 'small', onclick: () => opts.reattach(t) }, 'Re-attach…')) : null,
   msgs,
   t.error ? h('div', { class: 'error' }, t.error) : null,

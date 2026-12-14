@@ -899,3 +899,22 @@ body.skin-vermilion:not(.theme-dark) .thread-head .icon.resolve.ready { color: v
 @keyframes ws-pulse { 0%, 40% { background: color-mix(in srgb, var(--tk-primary, #A62B21) 14%, transparent); } 100% { background: transparent; } }
 #panel-notice .no-claude { color: var(--tk-error); }
 #panel-notice code { font-size: 11px; }
+
+/* Line icons outside the cards */
+#float-comment { display: inline-flex; align-items: center; gap: 5px; border-radius: 7px; }
+#toggle-panel { display: inline-flex; align-items: center; color: var(--text-muted); }
+.thumb-badge { display: inline-flex; align-items: center; gap: 3px; }
+.thumb-badge svg { width: 11px; height: 11px; }
+.modal .name svg { vertical-align: -2px; margin-right: 4px; color: var(--text-muted); }
+
+/* Edit mode: Markdown source without underlined headings and links (they read as links) */
+.cm-editor .cm-content span { text-decoration: none !important; }
+.cm-editor .cm-content { font-variant-ligatures: none; }
+/* Reply box: one line until you click into it; the hint only while typing */
+.thread .composer textarea { min-height: 34px; height: 34px; resize: none; }
+.thread .composer:focus-within textarea { min-height: 58px; }
+.thread .composer:not(:focus-within) .composer-foot { display: none; }
+.thread.active .composer { margin-bottom: 0; }
+.msg-body.editable { cursor: text; }
+#float-comment.icon-only { padding: 6px; }
+#float-comment.icon-only span { display: none; }
