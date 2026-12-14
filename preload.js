@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('api', {
   },
   edits: {
     apply: invoke('edits:apply'),
+    undo: invoke('edits:undo'),
     reject: invoke('edits:reject'),
     reopen: invoke('edits:reopen'),
   },

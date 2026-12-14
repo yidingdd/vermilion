@@ -17,8 +17,8 @@ Opening slide. The headmatter above configures the deck and is also this slide's
 
 - Slidev-style Markdown: `---` separates slides
 - Select text or click an image → **💬 Comment**
-- Claude replies in the side panel, and can propose **edits** you apply with one click
-- `⌘↵` presents, `⌘E` opens the source, `⌘⇧E` exports a PDF
+- Claude replies in the side panel, and writes **edits** into the file when you ask for a change (Undo takes one back)
+- `⌘↵` presents, `⌘E` edits the Markdown, `⌘⇧E` exports a PDF
 
 <!--
 Speaker notes live in the trailing HTML comment of a slide.

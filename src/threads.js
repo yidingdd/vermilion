@@ -17,7 +17,7 @@ export function panelThreads(threads) {
 }
 
 const STATUS_LABEL = { pending: 'Pending', running: 'Claude is answering…', answered: 'Answered', error: 'Error', resolved: 'Resolved' };
-const EDIT_LABEL = { proposed: 'Suggested edit', applied: 'Applied', rejected: 'Ignored', failed: 'Apply failed' };
+const EDIT_LABEL = { proposed: 'Edit', applied: 'Applied', undone: 'Undone', rejected: 'Ignored', failed: 'Could not apply' };
 const VERDICT = { correct: 'Review ✓', partial: 'Review ~', wrong: 'Review ✗' };
 
 // Line diff of one edit: shared leading/trailing lines are context.
@@ -42,18 +42,21 @@ function editsView(t, m) {
       h('div', { class: 'edit-head' },
         h('span', { class: 'edit-label' }, `${EDIT_LABEL[e.status] || e.status}${m.edits.length > 1 ? ` ${i + 1}` : ''}`),
         h('span', { class: 'spacer' }),
-        e.status === 'proposed' || e.status === 'failed'
-          ? [h('button', { class: 'small primary', onclick: async () => { const r = await api.edits.apply(rel, t.id, m.id, i); if (r.failed) flash('Some edits could not be applied; see the card for details'); } }, e.status === 'failed' ? 'Retry apply' : 'Apply'),
-            h('button', { class: 'small', onclick: () => api.edits.reject(rel, t.id, m.id, i) }, 'Ignore')]
-          : e.status === 'rejected' ? h('button', { class: 'small ghost', onclick: () => api.edits.reopen(rel, t.id, m.id, i) }, 'Restore') : null),
+        e.status === 'applied'
+          ? h('button', { class: 'small', onclick: async () => { const r = await api.edits.undo(rel, t.id, m.id, i); if (r?.error) flash(r.error); } }, 'Undo')
+          : e.status === 'failed'
+            ? h('button', { class: 'small', onclick: async () => { const r = await api.edits.apply(rel, t.id, m.id, i); if (r.failed) flash('Still could not apply it; see the card'); } }, 'Retry')
+            : e.status === 'proposed' || e.status === 'undone' || e.status === 'rejected'
+              ? h('button', { class: 'small ghost', onclick: async () => { const r = await api.edits.apply(rel, t.id, m.id, i); if (r.failed) flash('Could not apply it; see the card'); } }, e.status === 'proposed' ? 'Apply' : 'Apply again')
+              : null),
       e.error ? h('div', { class: 'error' }, e.error) : null,
       diffView(e))),
-    open > 1 ? h('button', { class: 'small primary apply-all', onclick: () => api.edits.apply(rel, t.id, m.id, null) }, `Apply all (${open})`) : null);
+    null);
 }
 
 function editsChip(m) {
   const open = m.edits.filter((e) => e.status === 'proposed' || e.status === 'failed').length;
-  const label = open ? `✎ ${open} suggested edit${open > 1 ? 's' : ''} to review` : `✎ ${m.edits.length} edit${m.edits.length > 1 ? 's' : ''} · ${EDIT_LABEL[m.edits[0].status] || ''}`;
+  const label = open ? `✎ ${open} edit${open > 1 ? 's' : ''} to check` : `✎ ${m.edits.length} edit${m.edits.length > 1 ? 's' : ''} · ${EDIT_LABEL[m.edits[0].status] || ''}`;
   return h('div', { class: `edits-chip${open ? ' open' : ''}` }, label);
 }
 

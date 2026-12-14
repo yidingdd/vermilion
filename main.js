@@ -313,9 +313,9 @@ const conversation = (t, me) => t.messages.map((m) => ({
   ...(m.edits?.length ? { your_suggested_edits: m.edits.map((e) => ({ find: e.find, replace: e.replace, status: e.status })) } : {}),
 }));
 
-const EDIT_RULES = (file, when) => `- Do NOT edit any file. To propose changes, return them in "edits": each edit is {find, replace}, where "find" is an exact, verbatim substring of the CURRENT ${file} that occurs exactly once (include enough surrounding text to make it unique, keep it small), and "replace" is its new text. The author sees each edit as a diff and applies it with one click.
+const EDIT_RULES = (file, when) => `- Do NOT edit any file. To propose changes, return them in "edits": each edit is {find, replace}, where "find" is an exact, verbatim substring of the CURRENT ${file} that occurs exactly once (include enough surrounding text to make it unique, keep it small), and "replace" is its new text. The app writes each edit into the file as soon as you reply; the author sees it as a diff and can undo it.
 - ${when} Mention in the reply what the edits do.
-- Edits marked "applied" are already in the file.`;
+- Edits marked "applied" are already in the file; "undone" ones were taken back by the author.`;
 
 const COMMON_RULES = `- Replies render as Markdown with KaTeX: inline $...$, display $$...$$ on its own lines. Tables, code and bold are fine.
 - Each thread may contain earlier turns; answer the latest message in that context.
@@ -535,6 +535,7 @@ async function askClaude(rel, threadIds, where) {
   // Learn grades live in the Markdown file, as a [!claude] callout under the answer.
   // Write them before the thread flips to answered, so the UI never shows a gap.
   const unwritable = replies && learn ? await writeGradesToFile(rel, targets, replies) : [];
+  const toApply = []; // [threadId, msgId]: Claude's edits go straight into the file
   await mutate(rel, (data) => {
     for (const t of data.threads) {
       if (!ids.includes(t.id) || t.status !== 'running') continue;
@@ -542,7 +543,9 @@ async function askClaude(rel, threadIds, where) {
       if (r) {
         const edits = (r.edits || []).filter((e) => e.find && e.find !== e.replace)
           .map((e) => ({ find: e.find, replace: e.replace, status: 'proposed' }));
-        t.messages.push({ id: id(), role: 'claude', text: unescape(r.reply), ts: now(), usage: usage || undefined, ...(edits.length ? { edits } : {}) });
+        const msg = { id: id(), role: 'claude', text: unescape(r.reply), ts: now(), usage: usage || undefined, ...(edits.length ? { edits } : {}) };
+        t.messages.push(msg);
+        if (edits.length) toApply.push([t.id, msg.id]);
         t.status = 'answered';
         if (unwritable.includes(t.id)) { t.status = 'error'; t.error = 'Grading finished, but the question is no longer in the file (was it edited?), so nothing was written. Retry grades against the current question.'; }
       } else {
@@ -551,6 +554,7 @@ async function askClaude(rel, threadIds, where) {
       }
     }
   });
+  for (const [tid, mid] of toApply) await applyEdits(rel, tid, mid, null);
   return { answered: replies ? replies.length : 0, error: res.error || null };
 }
 
@@ -608,6 +612,25 @@ async function applyEdits(rel, threadId, msgId, editIdx) {
     if (result.applied) await fsp.writeFile(abs(rel), src);
   });
   return result;
+}
+
+// Take an applied edit back: its replacement must still be in the file, exactly once.
+async function undoEdit(rel, threadId, msgId, editIdx) {
+  let error = null;
+  await withLock('md:' + rel, async () => {
+    let src = await fsp.readFile(abs(rel), 'utf8');
+    let changed = false;
+    await mutate(rel, (d) => {
+      const e = d.threads.find((t) => t.id === threadId)?.messages.find((x) => x.id === msgId)?.edits?.[editIdx];
+      if (!e || e.status !== 'applied') return;
+      const n = count(src, e.replace);
+      if (n !== 1) { error = n === 0 ? 'The edited text has changed since, so it cannot be undone automatically' : 'The edited text now occurs more than once, so it is unclear which one to undo'; return; }
+      src = src.replace(e.replace, () => e.find);
+      e.status = 'undone'; e.undoneAt = now(); delete e.error; changed = true;
+    });
+    if (changed) await fsp.writeFile(abs(rel), src);
+  });
+  return { error };
 }
 
 function setEditStatus(rel, threadId, msgId, editIdx, status) {
@@ -955,6 +978,7 @@ handle('comments:updateAnchors', (rel, updates) => mutate(rel, (d) => {
   for (const u of updates || []) { const t = d.threads.find((x) => x.id === u.id); if (t && u.anchor) t.anchor = u.anchor; }
 }));
 handle('edits:apply', (rel, threadId, msgId, editIdx) => applyEdits(rel, threadId, msgId, editIdx ?? null));
+handle('edits:undo', (rel, threadId, msgId, editIdx) => undoEdit(rel, threadId, msgId, editIdx));
 handle('edits:reject', (rel, threadId, msgId, editIdx) => setEditStatus(rel, threadId, msgId, editIdx, 'rejected'));
 handle('edits:reopen', (rel, threadId, msgId, editIdx) => setEditStatus(rel, threadId, msgId, editIdx, 'proposed'));
 handle('sessions:list', (rel) => listSessions(rel));

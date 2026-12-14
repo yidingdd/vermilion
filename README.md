@@ -1,6 +1,6 @@
 # Vermilion
 
-A desktop reader for Markdown **documents** and **slide decks**. You select text and leave a comment in the margin, and Claude answers. Questions get answers. When you ask for a change ("rewrite this", "fix this"), the answer also includes a **suggested edit** shown as a diff, and **Apply** writes it into the file.
+A desktop reader for Markdown **documents** and **slide decks**. You select text and leave a comment in the margin, and Claude answers. Questions get answers. When you ask for a change ("rewrite this", "fix this"), Claude writes the edit into the file right away; the card shows it as a diff, and **Undo** takes it back (**Apply again** redoes it).
 
 The name comes from *zhūpī* (朱批), the vermilion-ink notes emperors wrote in the margins of memorials.
 
@@ -62,9 +62,9 @@ Decks support a subset of [Slidev](https://sli.dev) syntax: `---` slide breaks, 
 
 **Reply: Instant / Later** sets when Claude answers. *Instant* answers each comment as you post it. *Later* leaves comments **Pending** until you click **Answer all pending** (⌘⇧↵), which answers all of them in one call.
 
-**The comment panel.** While you read a document, each comment card sits in the margin beside the passage it is about and scrolls with the text, in document order. Cards are compact (the question and the start of Claude's answer); click a card or its highlight to open it, which shows the whole thread, any suggested edits and the reply box. Click plain text to close it again. While editing the source, the panel is a plain list.
+**The comment panel.** While you read a document, each comment card sits in the margin beside the passage it is about and scrolls with the text, in document order. Cards are compact (the question and the start of Claude's answer); click a card or its highlight to open it, which shows the whole thread, any edits and the reply box. Click plain text to close it again. While editing the source, the panel is a plain list.
 
-- **All / To do**: To do lists comments that need you: waiting to be asked, failed, or holding a suggested edit you have not applied or ignored.
+- **All / To do**: To do lists comments that need you: waiting to be asked, failed, or holding an edit that could not be applied (the text it was meant to change had moved on).
 - **Resolved (n)** opens resolved comments in their own list; **← Open comments** goes back.
 - As in Google Docs, a card shows a status label only while it needs attention (pending, answering, error). Once Claude has answered, the ✓ in the card header turns vermilion: click it to resolve. Resolved cards have **Reopen**.
 - The top of the panel holds the Claude controls: **Reply: Instant / Later**, **Answer all pending** and, for documents, **Review**. **»** hides the panel (💬 in the top bar or ⌘⇧C brings it back); Vermilion remembers the choice.
@@ -73,7 +73,7 @@ Decks support a subset of [Slidev](https://sli.dev) syntax: `---` slide breaks, 
 
 **When the text changes.** A comment is anchored to the quoted text and the words around it, not to a line number, so it follows the text as the file is edited:
 
-- When you **Apply** a suggested edit that rewrites the commented text, the comment moves to the new wording.
+- When Claude's edit rewrites the commented text, the comment moves to the new wording.
 - When the text is edited elsewhere (another editor, another Claude session), the comment finds it again by its surroundings and similarity. Its card notes that the text changed and shows the original wording.
 - A comment is never silently moved to the same words in a different place: if the passage is gone, the comment is shown as lost (dashed card, beside where the text used to be, and listed under **To do**). **Re-attach…** points it at text you select; 📎 on any open card does the same.
 
@@ -86,7 +86,7 @@ Where they are stored:
 | Document | `<workspace>/.comments/<path>.json` |
 | Deck | `<deck>.md.comments.json`, next to the deck |
 
-Your Markdown changes only when you click **Apply**, or when you edit it yourself.
+Your Markdown changes only when you ask Claude for a change (and you can Undo it), or when you edit it yourself.
 
 ## Learn mode
 
@@ -125,7 +125,7 @@ Both follow the system's light/dark setting. The Vermilion theme is designed for
 | ⌘⇧F | Search all files |
 | ⌘N | New deck |
 | ⌘S | Save |
-| ⌘E | Edit source (documents: in place; decks: next to the slide) |
+| ⌘E | Edit / Read: edit the Markdown (documents: in place; decks: next to the slide) |
 | ⌘⇧M | Comment on the selection |
 | ⌘⇧K | Comment on the whole slide |
 | ⌘⇧↵ | Answer all pending |

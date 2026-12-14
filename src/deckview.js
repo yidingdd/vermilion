@@ -93,8 +93,7 @@ async function open({ source, slide } = {}) {
   K.source = source;
   if (!sameFile) K.cur = 0;
   $('#deck-css').textContent = `@import url("${resolve('style.css')}");`;
-  els.editBtn.textContent = 'Source';
-  els.editBtn.title = 'Source editor beside the slide ⌘E';
+  els.editBtn.title = 'Edit the Markdown beside the slide ⌘E';
   rerender();
   setEditor(K.editorOpen, { quiet: true });
   if (slide != null) go(slide);
@@ -527,6 +526,7 @@ function setEditor(open, { quiet = false } = {}) {
   if (!quiet) localStorage.setItem('editorOpen', open ? '1' : '0');
   document.body.classList.toggle('editor-open', open);
   els.editBtn.classList.toggle('on', open);
+  els.editBtn.textContent = open ? 'Read' : 'Edit'; // same button and words as documents
   if (open) { setEditorContent(K.source); requestAnimationFrame(() => { editorToSlide(K.cur); fitStage(); }); }
   else { save(); requestAnimationFrame(fitStage); }
 }

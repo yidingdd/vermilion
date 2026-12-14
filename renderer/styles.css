@@ -588,7 +588,7 @@ img.layout-img.cmt-img, img.layout-img.selected { outline-offset: -6px !importan
 .edit-head { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 8px; background: var(--background-secondary); font-size: 11.5px; }
 .edit-label { font-weight: 600; color: var(--tk-edit-label); }
 .edit.e-applied .edit-label { color: var(--tk-ok); }
-.edit.e-rejected { opacity: 0.55; }
+.edit.e-rejected, .edit.e-undone { opacity: 0.55; }
 .edit.e-rejected .edit-label { color: var(--text-faint); }
 .edit.e-failed .edit-label { color: var(--tk-error); }
 .edit .error { padding: 0 8px; }
