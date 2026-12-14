@@ -14,7 +14,7 @@ A small, experimental Markdown reader. Open a document or a slide deck, select a
 
 We do have the Claude app at work, but Artifacts are turned off for our institutional (DFCI) account, and Claude Code has nothing like them. So when Claude writes me a longer explanation or a set of slides, it ends up as a Markdown file. Claude Code can show it rendered, but there is no way to comment on a specific passage. Every time I had a question about a sentence, I had to copy and paste it into the chat to ask, read the answer somewhere else, and then find my place again. Nothing like an Artifact, where you can just ask right there.
 
-I wanted something closer to reading with a pencil in hand: a properly rendered page, with the question asked where it comes up and the answer right beside it. So I made this for myself. Sharing it in case it's useful to you too.
+I wanted something closer to reading with a pencil in hand: point at a passage, ask the question right there, and get the answer beside it. So I made this for myself. Sharing it in case it's useful to you too.
 
 ### Why “Vermilion”
 
