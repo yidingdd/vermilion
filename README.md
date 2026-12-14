@@ -1,12 +1,16 @@
 # Vermilion · 朱批
 
-**Product page: https://yidingdd.github.io/vermilion/**
+*A conversation in the margins.* A small, experimental Markdown reader: ask questions in the margins of documents and slides, and your own Claude Code answers beside the text.
+
+Page: https://yidingdd.github.io/vermilion/
 
 ![Vermilion](docs/img/document.png)
 
-The name comes from *zhūpī* (朱批), the notes Qing emperors wrote in vermilion ink in the margins of officials' reports. In Vermilion, Claude writes the notes in the margin of your Markdown, and writes the edit into the file when you ask for one.
+**Why.** At work we have Claude Code but not the Claude app, so no Artifacts: Claude's longer write-ups land as Markdown files, and asking about a passage meant copying it into the terminal and losing my place. Vermilion renders the file and keeps the questions next to the text. Named after 朱批 (*zhūpī*), notes written on documents in red ink.
 
-Built for, and used with, Dana-Farber Cancer Institute's institutional Claude Code deployment. Vermilion has no server of its own: answers come from the `claude` CLI on your machine, under your own Claude Code login.
+**Status.** An independent side project shared as is, not an official tool of any institution. Apple silicon Macs, unsigned app. Try it on notes you have a copy of first, since it can edit files when you ask.
+
+**Data.** No server or account of its own: it runs the `claude` CLI on your Mac, under your existing Claude Code login and settings. The document and the comments being answered are sent to Claude, and Claude may read other files in the open folder. Use it only with material your institution's data and AI policies allow.
 
 A desktop reader for Markdown **documents** and **slide decks**. You select text and leave a comment in the margin, and Claude answers. Questions get answers. When you ask for a change ("rewrite this", "fix this"), Claude writes the edit into the file right away; the card shows it as a diff, and **Undo** takes it back (**Apply again** redoes it).
 
