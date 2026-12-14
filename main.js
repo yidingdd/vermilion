@@ -587,9 +587,32 @@ function count(hay, needle) {
   return n;
 }
 
+// If the file is open in the editor, the renderer makes the change there (keeping unsaved typing)
+// and saves; otherwise null and we edit the file on disk.
+async function editInOpenEditor(rel, pairs) {
+  if (!live() || !pairs.length) return null;
+  try { return await win.webContents.executeJavaScript(`window.__editInEditor ? window.__editInEditor(${JSON.stringify(rel)}, ${JSON.stringify(pairs)}) : null`); }
+  catch { return null; }
+}
+const findEdit = (d, threadId, msgId) => d.threads.find((t) => t.id === threadId)?.messages.find((x) => x.id === msgId);
+
 // Apply one suggested edit (or all proposed edits of a message when editIdx is null).
 async function applyEdits(rel, threadId, msgId, editIdx) {
   const result = { applied: 0, failed: 0 };
+  const m0 = findEdit(await readComments(rel), threadId, msgId);
+  const todo = (m0?.edits || []).map((e, i) => [e, i]).filter(([e, i]) => (editIdx == null || i === editIdx) && e.status !== 'applied');
+  const viaEditor = await editInOpenEditor(rel, todo.map(([e]) => ({ find: e.find, replace: e.replace })));
+  if (viaEditor) {
+    await mutate(rel, (d) => {
+      const m = findEdit(d, threadId, msgId);
+      todo.forEach(([, i], k) => {
+        const e = m?.edits?.[i]; if (!e) return;
+        if (viaEditor[k]) { e.status = 'applied'; e.appliedAt = now(); delete e.error; result.applied++; }
+        else { e.status = 'failed'; e.error = 'The text to replace is not in the file exactly once (it may have changed)'; result.failed++; }
+      });
+    });
+    return result;
+  }
   await withLock('md:' + rel, async () => {
     let src = await fsp.readFile(abs(rel), 'utf8');
     await mutate(rel, (d) => {
@@ -617,6 +640,15 @@ async function applyEdits(rel, threadId, msgId, editIdx) {
 // Take an applied edit back: its replacement must still be in the file, exactly once.
 async function undoEdit(rel, threadId, msgId, editIdx) {
   let error = null;
+  const e0 = findEdit(await readComments(rel), threadId, msgId)?.edits?.[editIdx];
+  if (e0?.status === 'applied') {
+    const viaEditor = await editInOpenEditor(rel, [{ find: e0.replace, replace: e0.find }]);
+    if (viaEditor) {
+      if (!viaEditor[0]) return { error: 'The edited text has changed since, so it cannot be undone automatically' };
+      await mutate(rel, (d) => { const e = findEdit(d, threadId, msgId)?.edits?.[editIdx]; if (e) { e.status = 'undone'; e.undoneAt = now(); } });
+      return { error: null };
+    }
+  }
   await withLock('md:' + rel, async () => {
     let src = await fsp.readFile(abs(rel), 'utf8');
     let changed = false;

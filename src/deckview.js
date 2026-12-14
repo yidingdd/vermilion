@@ -514,6 +514,21 @@ function editorToSlide(i) {
   editor.dispatch({ selection: { anchor: pos }, effects: EditorView.scrollIntoView(pos, { y: 'start', yMargin: 40 }) });
   suppress = false;
 }
+// Claude's edits while this file is open in the editor: change the editor's text (your cursor and
+// unsaved typing stay), then save. Returns one boolean per pair, or null when not editing this file.
+function editInEditor(rel, pairs) {
+  if (!editor || !(K.editorOpen && K.openRel === rel)) return null;
+  const results = pairs.map(({ find, replace }) => {
+    const text = editor.state.doc.toString();
+    const at = text.indexOf(find);
+    if (at === -1 || text.indexOf(find, at + 1) !== -1) return false;
+    editor.dispatch({ changes: { from: at, to: at + find.length, insert: replace } });
+    return true;
+  });
+  if (results.some(Boolean)) { K.source = editor.state.doc.toString(); editorDirty = true; return save().then(() => results); }
+  return results;
+}
+
 async function save() {
   clearTimeout(saveTimer);
   if (!editorDirty || !K.openRel) return;
@@ -676,7 +691,7 @@ export function initDeckView(sh) {
 
 export const deckView = {
   state: K,
-  open, close, save, renderThreads, commentsChanged, externalChange, paintMarks,
+  open, close, save, renderThreads, commentsChanged, externalChange, paintMarks, editInEditor,
   go, startDraft, selectImage, setScope, setEditor, startPresent, stopPresent, presentStep, exportPdf, rerender, fitStage,
   toggleEdit: () => setEditor(!K.editorOpen),
   togglePresent: () => (K.present ? stopPresent() : startPresent()),

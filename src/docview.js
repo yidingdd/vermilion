@@ -799,6 +799,21 @@ function setEditorContent(text) {
   D.dirty = false;
 }
 
+// Claude's edits while this file is open in the editor: change the editor's text (your cursor and
+// unsaved typing stay), then save. Returns one boolean per pair, or null when not editing this file.
+function editInEditor(rel, pairs) {
+  if (!editor || !(S.rel === rel && D.mode === 'edit')) return null;
+  const results = pairs.map(({ find, replace }) => {
+    const text = editor.state.doc.toString();
+    const at = text.indexOf(find);
+    if (at === -1 || text.indexOf(find, at + 1) !== -1) return false;
+    editor.dispatch({ changes: { from: at, to: at + find.length, insert: replace } });
+    return true;
+  });
+  if (results.some(Boolean)) { D.source = editor.state.doc.toString(); D.dirty = true; return save().then(() => results); }
+  return results;
+}
+
 async function save() {
   clearTimeout(saveTimer);
   if (!S.rel || !D.dirty) return;
@@ -1015,7 +1030,8 @@ function position() {
 
 export const docView = {
   state: D, position,
-  open, close, save, renderThreads, commentsChanged, externalChange, startDraft, paintMarks,
+  open, close, save, renderThreads, commentsChanged, externalChange, startDraft, paintMarks, editInEditor,
+  editorView: () => editor, isDirty: () => D.dirty, // tests
   setMode, chooseResponder, renderResponder,
   toggleEdit: () => setMode(D.mode === 'edit' ? 'read' : 'edit'),
   where: () => ({}),

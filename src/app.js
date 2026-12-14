@@ -478,4 +478,6 @@ api.onSkin(applySkin);
 })();
 
 // Test/debug hooks (used by test/smoke.js).
+// Main process asks here before writing Claude's edits, so an open editor is never overwritten.
+window.__editInEditor = async (rel, pairs) => (await docView.editInEditor(rel, pairs)) ?? (await deckView.editInEditor(rel, pairs)) ?? null;
 window.__ver = { S, openFile, toggleKind, quickSwitch, searchModal, recentModal, ask, doc: docView, deck: deckView, setSkin: applySkin, tabs: { list: () => [...tabs], active: () => activeTab, activate: activateTab, close: closeTab, cycle: cycleTab } };
