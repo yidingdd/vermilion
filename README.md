@@ -111,12 +111,13 @@ Decks support a subset of [Slidev](https://sli.dev) syntax: `---` slide breaks, 
 2. Click **Comment** (it appears in the margin beside the selection), then type your question.
 3. Claude answers in the side panel. You can reply in the same thread, mark it resolved (✓), or delete it.
 
-**Reply: Instant / Later** sets when Claude answers, and it changes the cost.
-
-- *Instant* answers each comment as you post it. Each answer is its own `claude -p` call, and each call sends the whole document again, plus a fixed setup cost.
-- *Later* leaves comments **Pending** until you click **Answer all pending**. Then all of them are answered in one call: the document is sent once and the setup cost is paid once.
-
-So ten questions on a long document cost roughly ten calls with *Instant* and about one (a bit larger) with *Later*. As a rough guide, one call on a typical document was about $0.07 at API list prices; what you are actually charged depends on your Claude plan. *Instant* is nicer while you read; *Later* is cheaper when you have several questions.
+> [!CAUTION]
+> **Reply: Instant / Later** sets when Claude answers, and it changes the cost.
+>
+> - *Instant* answers each comment as you post it. Each answer is its own `claude -p` call, and each call sends the whole document again, plus a fixed setup cost.
+> - *Later* leaves comments **Pending** until you click **Answer all pending**. Then all of them are answered in one call: the document is sent once and the setup cost is paid once.
+>
+> So ten questions on a long document cost roughly ten calls with *Instant* and about one (a bit larger) with *Later*. As a rough guide, one call on a typical document was about $0.07 at API list prices; what you are actually charged depends on your Claude plan. *Instant* is nicer while you read; *Later* is cheaper when you have several questions.
 
 **The comment panel.** While you read a document, each comment card sits in the margin beside the passage it is about and scrolls with the text, in document order. Cards are compact (the question and the start of Claude's answer); click a card or its highlight to open it, which shows the whole thread, any edits and the reply box. Click plain text to close it again. While editing the source, the panel is a plain list.
 
