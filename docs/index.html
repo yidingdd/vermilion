@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vermilion — comment in the margin, Claude answers</title>
+<meta name="description" content="Vermilion is a desktop reader for Markdown documents and slide decks. Select text, leave a comment in the margin, and Claude answers, or edits the text when you ask.">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --paper: #FCFBF8; --paper-2: #F2F0EB; --ink: #292724; --ink-2: #5B5650; --faint: #736D65;
+    --brand: #A62B21; --brand-bg: #F5E4DF; --rule: #E4E0D8; --agent: #4A5F78;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", "PingFang SC", sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--brand); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--paper-2); padding: 1px 5px; border-radius: 4px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
+
+  nav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+  nav .wrap { display: flex; align-items: center; gap: 22px; height: 56px; }
+  nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--ink); text-decoration: none; font-size: 17px; }
+  nav .brand img { width: 26px; height: 26px; }
+  nav .links { margin-left: auto; display: flex; gap: 22px; font-size: 15px; }
+  nav .links a { color: var(--ink-2); text-decoration: none; }
+  nav .links a:hover { color: var(--brand); }
+
+  header.hero { padding: 88px 0 40px; text-align: center; }
+  .hero img.mark { width: 92px; height: 92px; border-radius: 22px; box-shadow: 0 10px 30px rgba(166, 43, 33, 0.18); }
+  .hero h1 { font-size: 56px; letter-spacing: -0.02em; margin: 22px 0 6px; font-weight: 700; }
+  .hero .zh { color: var(--brand); font-size: 20px; letter-spacing: 0.3em; margin-bottom: 18px; }
+  .hero p.lede { font-size: 21px; color: var(--ink-2); max-width: 640px; margin: 0 auto 30px; }
+  .cta { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: 9px; font-weight: 600; font-size: 15px; text-decoration: none; }
+  .btn.primary { background: var(--brand); color: #FFF4E4; }
+  .btn.primary:hover { background: #8E241C; }
+  .btn.ghost { border: 1px solid var(--rule); color: var(--ink); background: #fff; }
+  .btn.ghost:hover { border-color: var(--brand); color: var(--brand); }
+
+  figure.shot { margin: 46px auto 0; max-width: 1040px; }
+  figure.shot img { width: 100%; display: block; border-radius: 12px; border: 1px solid var(--rule); box-shadow: 0 24px 60px rgba(41, 39, 36, 0.14); }
+  figure.shot figcaption { text-align: center; font-size: 14px; color: var(--faint); margin-top: 14px; }
+
+  section { padding: 84px 0 0; }
+  section h2 { font-size: 34px; letter-spacing: -0.015em; margin: 0 0 14px; }
+  section .kicker { font-size: 13px; font-weight: 650; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); margin-bottom: 10px; }
+  .prose { max-width: 700px; }
+  .prose p { color: var(--ink-2); }
+
+  .name { display: grid; grid-template-columns: 1fr 300px; gap: 48px; align-items: center; }
+  .rescript { background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 28px 30px; position: relative; }
+  .rescript .memo { color: var(--ink-2); font-size: 15px; line-height: 1.9; font-family: "Songti SC", "STSong", serif; }
+  .rescript .vermilion { color: var(--brand); font-family: "Kaiti SC", "STKaiti", "Songti SC", serif; font-size: 30px; margin-top: 14px; text-align: right; }
+  .rescript .gloss { font-size: 13px; color: var(--faint); text-align: right; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 30px; }
+  .card { background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 22px 22px 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; display: flex; align-items: center; gap: 9px; }
+  .card h3 svg { color: var(--brand); flex: none; }
+  .card p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-top: 30px; }
+  .split img { width: 100%; border-radius: 10px; border: 1px solid var(--rule); box-shadow: 0 14px 40px rgba(41, 39, 36, 0.12); }
+
+  .env { background: #fff; border: 1px solid var(--rule); border-left: 3px solid var(--brand); border-radius: 12px; padding: 28px 32px; margin-top: 26px; }
+  .env dl { display: grid; grid-template-columns: 170px 1fr; gap: 12px 24px; margin: 0; }
+  .env dt { font-weight: 650; color: var(--ink); }
+  .env dd { margin: 0; color: var(--ink-2); }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 26px 0 0; max-width: 760px; }
+  ol.steps li { counter-increment: s; position: relative; padding: 0 0 22px 46px; color: var(--ink-2); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--brand-bg); color: var(--brand); font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+  ol.steps li strong { color: var(--ink); }
+  pre { background: #fff; border: 1px solid var(--rule); border-radius: 9px; padding: 14px 16px; overflow-x: auto; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); margin: 10px 0 0; }
+
+  footer { margin-top: 100px; padding: 30px 0 50px; border-top: 1px solid var(--rule); color: var(--faint); font-size: 14px; }
+  footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
+
+  @media (max-width: 820px) {
+    .hero h1 { font-size: 42px; }
+    .name, .split { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+    .env dl { grid-template-columns: 1fr; }
+    nav .links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/brand.svg" alt="">Vermilion</a>
+    <div class="links">
+      <a href="#name">The name</a>
+      <a href="#features">Features</a>
+      <a href="#environment">Environment</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/yidingdd/vermilion">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="mark" src="img/icon.png" alt="Vermilion icon">
+    <h1>Vermilion</h1>
+    <div class="zh">朱 批</div>
+    <p class="lede">A desktop reader for Markdown documents and slide decks. Select a passage, leave a comment in the margin, and Claude answers, or rewrites the text when you ask it to.</p>
+    <div class="cta">
+      <a class="btn primary" href="#install">Install on macOS</a>
+      <a class="btn ghost" href="https://github.com/yidingdd/vermilion">View the source</a>
+    </div>
+  </div>
+  <figure class="shot wrap">
+    <img src="img/document.png" alt="Vermilion showing a document with comment cards in the right margin">
+    <figcaption>Comments sit in the margin beside the passage they are about. A dot marks a new reply; a faint wash marks text Claude just changed.</figcaption>
+  </figure>
+</header>
+
+<main>
+
+<section id="name">
+  <div class="wrap name">
+    <div class="prose">
+      <div class="kicker">Why “Vermilion”</div>
+      <h2>Notes in red ink, in the margin</h2>
+      <p>The name comes from <em>zhūpī</em> (朱批), “vermilion rescripts”. Officials of the Qing dynasty sent the emperor written reports, and the emperor answered in the margins and between the lines in vermilion ink, the colour reserved for him. Some answers were a short <em>zhīdào le</em> (知道了, “noted”); others ran longer than the report itself.</p>
+      <p>Vermilion works the same way. You write the document; you mark the passages you have questions about; the answers come back in the margin, next to the words they concern. Here Claude writes the notes, and when you ask for a change, it writes the edit into the file, which you can take back with one click.</p>
+      <p>Red is kept for that one purpose in the interface: your annotations and the actions that change things. Everything else is paper and ink.</p>
+    </div>
+    <div class="rescript" aria-hidden="true">
+      <div class="memo">臣謹奏：本月各處糧價平穩，雨水調勻，田禾俱各茂盛，理合具摺奏聞。</div>
+      <div class="vermilion">知道了</div>
+      <div class="gloss">Illustration: a report, and the emperor’s vermilion “Noted.”</div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="kicker">What it does</div>
+    <h2>Read, ask, and revise in one place</h2>
+    <div class="grid">
+      <div class="card">
+        <h3><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3.5h10a1 1 0 011 1v6a1 1 0 01-1 1H7l-3 2.5v-2.5H3a1 1 0 01-1-1v-6a1 1 0 011-1z"/></svg>Margin comments</h3>
+        <p>Select any passage, ask a question. Answers arrive beside the text, in document order, like comments in a shared document.</p>
+      </div>
+      <div class="card">
+        <h3><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.5l2.5 2.5L6 12.5H3.5V10z"/></svg>Edits you can undo</h3>
+        <p>Ask for a rewrite and Claude writes it into the file. The card shows the diff; Undo restores the original. Plain questions never touch the file.</p>
+      </div>
+      <div class="card">
+        <h3><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 5.5l-4.6 4.6a1.4 1.4 0 002 2l5-5a2.8 2.8 0 00-4-4l-5 5a4.2 4.2 0 006 6l4-4"/></svg>Comments that stay put</h3>
+        <p>Comments are anchored to the quoted words and their surroundings, not line numbers. They follow edits, find the text again after small changes, and re-attach themselves when it is gone.</p>
+      </div>
+      <div class="card">
+        <h3><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8.5" rx="1"/><path d="M6 14h4M8 11.5V14"/></svg>Slide decks</h3>
+        <p>Slidev-style Markdown decks with layouts, KaTeX and step-by-step reveals. Comment on text, images or whole slides; present full screen; export PDF.</p>
+      </div>
+      <div class="card">
+        <h3><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v3l2 1.5M14 8A6 6 0 112 8a6 6 0 0112 0z"/></svg>Instant or later</h3>
+        <p>Have each comment answered as you write it, or collect a batch and answer them all in one call. New replies are marked until you open them.</p>
+      </div>
+      <div class="card">
+        <h3><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7l3 3v8H3z M10 2.5v3h3"/></svg>Your files, your folder</h3>
+        <p>Open any folder of Markdown. Comments live next to your files in plain JSON; your Markdown changes only when you ask. Tabs, search, quick switcher, two themes.</p>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="prose">
+        <div class="kicker">Decks</div>
+        <h2>Questions on slides, too</h2>
+        <p>Open a deck and the slide list replaces the file tree. Select a bullet, click a figure, or comment on the whole slide; each comment stays with its slide even as you reorder or rewrite the deck. Claude sees a snapshot of the slide when it answers.</p>
+      </div>
+      <img src="img/slides.png" alt="Vermilion showing a slide deck with comments">
+    </div>
+  </div>
+</section>
+
+<section id="environment">
+  <div class="wrap">
+    <div class="kicker">Environment</div>
+    <h2>Built for Dana-Farber's Claude Code</h2>
+    <div class="prose">
+      <p>Vermilion was built for, and is used with, Dana-Farber Cancer Institute's institutional Claude Code deployment. It has no server and no account of its own: every answer comes from the <code>claude</code> command-line tool on your own machine, signed in with your own Claude Code login, so requests go wherever your Claude Code is configured to send them.</p>
+    </div>
+    <div class="env">
+      <dl>
+        <dt>Platform</dt><dd>macOS on Apple silicon (Electron). Not yet signed or notarized.</dd>
+        <dt>Requires</dt><dd>Claude Code installed and signed in (run <code>claude</code> once in a terminal). Vermilion finds it in <code>~/.local/bin</code>, Homebrew, or your shell's <code>PATH</code>.</dd>
+        <dt>Model</dt><dd>Whichever model your Claude Code uses by default (Opus in our setup), called as <code>claude -p</code> with read-only tools (Read, Grep, Glob). Claude never edits files itself; Vermilion applies its edits so you can undo them.</dd>
+        <dt>What is sent</dt><dd>The file you are reading and the comment threads being answered. Nothing else leaves your machine through Vermilion.</dd>
+        <dt>Where data lives</dt><dd>Comments in <code>.comments/</code> inside your folder (documents) or <code>&lt;deck&gt;.md.comments.json</code> (decks), as plain JSON.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="kicker">Install</div>
+    <h2>Build it from source</h2>
+    <ol class="steps">
+      <li><strong>Get the code and its dependencies</strong> (Node 20 or newer).
+        <pre>git clone https://github.com/yidingdd/vermilion.git
+cd vermilion
+npm install</pre></li>
+      <li><strong>Package the app and copy it to Applications.</strong>
+        <pre>npm run pack
+ditto dist/Vermilion-darwin-arm64/Vermilion.app /Applications/Vermilion.app</pre></li>
+      <li><strong>Open it once with right-click → Open</strong>, since the app is not signed. After that it opens normally, and <code>.md</code> files can be opened with it from Finder.</li>
+      <li><strong>Optional: open files from a terminal.</strong> Put <code>bin/vermilion</code> on your <code>PATH</code>, then <code>vermilion notes.md</code>, <code>vermilion deck.md:12</code> (slide 12), or <code>vermilion "notes.md#Heading"</code>.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Vermilion · 朱批</span>
+    <span><a href="https://github.com/yidingdd/vermilion">github.com/yidingdd/vermilion</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

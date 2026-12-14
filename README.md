@@ -1,8 +1,14 @@
-# Vermilion
+# Vermilion · 朱批
+
+**Product page: https://yidingdd.github.io/vermilion/**
+
+![Vermilion](docs/img/document.png)
+
+The name comes from *zhūpī* (朱批), the notes Qing emperors wrote in vermilion ink in the margins of officials' reports. In Vermilion, Claude writes the notes in the margin of your Markdown, and writes the edit into the file when you ask for one.
+
+Built for, and used with, Dana-Farber Cancer Institute's institutional Claude Code deployment. Vermilion has no server of its own: answers come from the `claude` CLI on your machine, under your own Claude Code login.
 
 A desktop reader for Markdown **documents** and **slide decks**. You select text and leave a comment in the margin, and Claude answers. Questions get answers. When you ask for a change ("rewrite this", "fix this"), Claude writes the edit into the file right away; the card shows it as a diff, and **Undo** takes it back (**Apply again** redoes it).
-
-The name comes from *zhūpī* (朱批), the vermilion-ink notes emperors wrote in the margins of memorials.
 
 Vermilion replaces two earlier apps, `slide_reader` and `md_doc_reader`. It reads their comment files as they are.
 
