@@ -414,7 +414,7 @@ function renderThreads() {
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
         .forEach((t) => items.push(card(t)));
       const elsewhere = all.filter((t) => K.located.get(t.id) !== K.cur).length;
-      if (elsewhere) items.push(h('button', { class: 'ghost small more', onclick: () => setScope('all') }, `${elsewhere} more on other slides →`));
+      if (elsewhere) items.push(h('button', { class: 'ghost small more elsewhere', onclick: () => setScope('all') }, `${elsewhere} more on other slides`, h('span', { class: 'arrow' }, '→')));
     } else {
       const groups = new Map();
       for (const t of all) {

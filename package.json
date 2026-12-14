@@ -1,7 +1,7 @@
 {
   "name": "vermilion",
   "productName": "Vermilion",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Read Markdown documents and Slidev-style decks, comment in the margin, and let Claude answer",
   "main": "main.js",
   "private": true,
