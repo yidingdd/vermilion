@@ -12,7 +12,7 @@ A small, experimental Markdown reader. Open a document or a slide deck, select a
 
 ## Why I made this
 
-We do have the Claude app at work, but Artifacts are turned off for our institutional (DFCI) account, and Claude Code has nothing like them. So when Claude writes me a longer explanation or a set of slides, it ends up as a Markdown file, and reading it means raw text in an editor. Every time I had a question, I copied the passage into the terminal, read the answer there, and then had to find my place again.
+We do have the Claude app at work, but Artifacts are turned off for our institutional (DFCI) account, and Claude Code has nothing like them. So when Claude writes me a longer explanation or a set of slides, it ends up as a Markdown file, and reading it means raw text in an editor. Every time I had a question, I had to copy and paste the passage into Claude to ask about it, read the answer somewhere else, and then find my place again. Nothing like an Artifact, where you can just ask right there.
 
 I wanted something closer to reading with a pencil in hand: a properly rendered page, with the question asked where it comes up and the answer right beside it. So I made this for myself. Sharing it in case it's useful to you too.
 
