@@ -22,15 +22,15 @@ For centuries, Chinese readers have kept a second voice on the page. Scholars re
 
 A book was not simply something to be read, but something to be in conversation with.
 
+Vermilion takes its inspiration from this tradition.
+
+The text stays in black. Your questions, and the conversation they start, sit beside it in red.
+
 <p align="center">
   <img src="docs/img/vermilion-annotations.jpg" alt="A page of Tang quatrains with red-ink annotations around Wang Wei's poem 送元二使安西" width="640">
   <br>
   <sub>A page of Tang quatrains (唐詩絕句). Around Wang Wei's 送元二使安西, earlier readers left red circles, dots and notes beside the black text.</sub>
 </p>
-
-Vermilion takes its inspiration from this tradition.
-
-The text stays in black. Your questions, and the conversation they start, sit beside it in red.
 
 ## What it does
 
